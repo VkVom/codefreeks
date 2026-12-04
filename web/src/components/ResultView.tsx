@@ -51,7 +51,7 @@ export function ResultView({
   children?: React.ReactNode;
 }) {
   const t = useTranslations("result");
-  const safety = useTranslations("safetyNote");
+  const safety = useTranslations("safety");
   const band = result.band;
 
   return (
