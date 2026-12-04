@@ -4,10 +4,14 @@ on:
   pull_request:
     paths:
       - 'android/**'
+      - 'privacy-gate/**'
+      - 'contract/**'
       - '.github/workflows/android-ci.yml'
   push:
     paths:
       - 'android/**'
+      - 'privacy-gate/**'
+      - 'contract/**'
       - '.github/workflows/android-ci.yml'
 
 jobs:
@@ -25,3 +29,5 @@ jobs:
       - name: Run JVM tests and build debug APK
         working-directory: android
         run: ./gradlew test assembleDebug
+      - name: Verify merged manifest has no network permissions
+        run: bash privacy-gate/scripts/verify-merged-manifest.sh

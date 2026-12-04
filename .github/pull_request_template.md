@@ -17,3 +17,5 @@
 - [ ] Uses synthetic data only
 - [ ] No raw message text or screenshots were added
 - [ ] Android changes do not add network access
+- [ ] Privacy Gate vectors pass
+- [ ] No network, persistence, or logging bans were bypassed
