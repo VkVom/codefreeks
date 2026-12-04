@@ -13,3 +13,12 @@ captures/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Web
+web/node_modules/
+web/.next/
+web/.env
+web/.env.*
+web/*.db
+web/*.tsbuildinfo
+web/next-env.d.ts
