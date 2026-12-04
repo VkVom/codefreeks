@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// Stores ONLY redacted payloads and analysis results.
+// No user accounts: the unguessable scan id is the access key.
+model Scan {
+  id            String   @id
+  createdAt     DateTime @default(now())
+  expiresAt     DateTime
+  schemaVersion Int
+  payload       String
+  result        String
+  uiLanguage    String   @default("en")
+
+  @@index([expiresAt])
+}

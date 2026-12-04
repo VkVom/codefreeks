@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Noto Sans",
+    "Noto Sans Devanagari",
+    "Noto Sans Kannada",
+    Arial,
+    sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  line-height: 1.55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.band-low {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.band-moderate {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.band-high {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.score-track {
+  background: #e2e8f0;
+  border-radius: 9999px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 9999px;
+}

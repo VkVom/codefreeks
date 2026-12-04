@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Prisma / database
+src/generated/prisma/
+*.db
+*.db-journal
+prisma/dev.db
+prisma/test.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Testing
+coverage/
+
+# Logs / OS
+*.log
+.DS_Store

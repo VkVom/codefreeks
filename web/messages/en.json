@@ -1,0 +1,190 @@
+{
+  "common": {
+    "appName": "Scam Message Checker",
+    "tagline": "Paste a suspicious SMS or WhatsApp message and see what it might be trying to do.",
+    "footerNote": "Heuristic analysis — not a verdict. Always verify unexpected requests through your bank's official app or website. Links are never opened; your message never leaves the server unredacted.",
+    "languageLabel": "Language"
+  },
+  "locale": {
+    "en": "English",
+    "hi": "हिन्दी",
+    "kn": "ಕನ್ನಡ"
+  },
+  "home": {
+    "heroTitle": "Is this message a scam?",
+    "heroSubtitle": "Check before you click, pay, or share. Analysis runs on redacted text — secrets like OTPs are hidden in your browser first.",
+    "inputLabel": "Message text",
+    "inputPlaceholder": "Paste the SMS or WhatsApp message here…",
+    "senderLabel": "Sender (optional)",
+    "senderPlaceholder": "e.g. VM-SBIINB or 9876543210",
+    "analyze": "Check message",
+    "analyzing": "Checking…",
+    "redactionCount": "{count, plural, =0 {No hidden values detected} one {# value will be hidden before analysis} other {# values will be hidden before analysis}}",
+    "redactionNote": "Hidden values are removed in your browser before anything is sent to the server.",
+    "emptyError": "Paste a message first.",
+    "tooLongError": "Message too long — keep it under 5000 characters.",
+    "networkError": "Could not reach the server. Try again.",
+    "sampleLabel": "Try a sample",
+    "sampleScam": "Sample scam",
+    "sampleGenuine": "Sample genuine",
+    "howItWorksTitle": "How it works",
+    "howItWorks1Title": "1. Hide your secrets",
+    "howItWorks1Body": "OTPs, card numbers and passwords are replaced with placeholders in your browser before upload.",
+    "howItWorks2Title": "2. Judge the signals",
+    "howItWorks2Body": "Sender, links, wording, deadlines and known scam patterns are scored — links are parsed, never opened.",
+    "howItWorks3Title": "3. Explain the result",
+    "howItWorks3Body": "You see which sentences and which sender clues drove the verdict, with what to do next.",
+    "safetyTitle": "Golden rules",
+    "safetyTip1": "Banks never ask for OTP, PIN, CVV or passwords — by call, SMS or chat.",
+    "safetyTip2": "Do not install screen-sharing apps at someone's request.",
+    "safetyTip3": "Type official website addresses yourself; never trust links in messages.",
+    "safetyTip4": "Already lost money? Call 1930 immediately and report on cybercrime.gov.in.",
+    "saveShare": "Save & get share link",
+    "saveShareHint": "The record holds redacted text only and expires after 24 hours."
+  },
+  "result": {
+    "bandLabel": "Risk level",
+    "band": {
+      "low": "Low risk",
+      "moderate": "Moderate risk",
+      "high": "High risk"
+    },
+    "summary": {
+      "low": "We could not identify deception in this message. That does not prove it is safe — keep your guard up for unexpected requests.",
+      "moderate": "This message shows scam-like signs. Do not click links, pay or share any details until you verify through an official channel.",
+      "high": "This message matches known scam patterns strongly. Do not click, pay, call the given numbers or share any secrets."
+    },
+    "verify": {
+      "low": "If the message asks you to act urgently anyway, verify it through your bank's official app, website or the number on the back of your card.",
+      "moderate": "Contact your bank only through the official app, website or the customer-care number printed on your card or cheque book.",
+      "high": "Do not respond to this message. Report it on cybercrime.gov.in or call 1930 if you have already shared information or lost money."
+    },
+    "confidenceLabel": "Confidence in this result",
+    "confidence": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "confidenceNote": "Confidence is separate from risk: these factors made this particular result less certain.",
+    "confidenceReason": {
+      "lowOcrConfidence": "Image text recognition was uncertain",
+      "veryShortMessage": "Very short message — little evidence to judge",
+      "mixedOrUnknownScript": "Mixed or unread script",
+      "missingSender": "No sender information available",
+      "unidentifiableSource": "Sender cannot be identified as an organisation",
+      "manyPlaceholders": "Many hidden values left little context"
+    },
+    "scoresTitle": "Scores",
+    "sourceScore": "Sender & links",
+    "messageScore": "Message content",
+    "overallScore": "Overall",
+    "whyTitle": "Why we flagged this",
+    "rulesTitle": "Matched patterns",
+    "sourceTitle": "Sender & link clues",
+    "ruleName": {
+      "asksForSecrets": "Asks for secrets (OTP, PIN, CVV, password)",
+      "remoteAccess": "Remote-access or screen-sharing app",
+      "threat": "Threats (block, suspension, legal action)",
+      "urgency": "Urgency or deadline pressure",
+      "prize": "Prize, lottery or refund bait",
+      "kyc": "KYC / Aadhaar / PAN update demand",
+      "paymentPressure": "Payment or fee pressure",
+      "authority": "Claims official authority (RBI, police, tax)",
+      "secrecy": "Asks you to keep it secret",
+      "jobScam": "Job or easy-money offer",
+      "unknownCta": "Call to action toward an unknown number"
+    },
+    "weightLabel": "weight {weight}",
+    "quoteLabel": "from the message",
+    "clueName": {
+      "brandClaimOnPlainSender": "Brand claimed from an unverified sender",
+      "senderBrandMismatch": "Sender ID does not match the claimed brand",
+      "shortener": "Shortened link hides the destination",
+      "ipHost": "Link points to a raw IP address",
+      "deepSubdomains": "Unusually deep subdomain chain",
+      "suspiciousTld": "Link uses a rarely-used domain ending",
+      "punycode": "Link uses a disguised (punycode) domain",
+      "mixedScript": "Link mixes character scripts",
+      "brandOnUnrelatedDomain": "Bank or brand name inside an unrelated domain",
+      "lookalikeSpelling": "Domain is a look-alike spelling",
+      "internationalSender": "International sender",
+      "emailSender": "Sent by email, not an official header",
+      "bankContactNumber": "Phone number present alongside a brand claim",
+      "upiBrandMismatch": "UPI handle does not belong to the claimed brand",
+      "upiUnknownHandle": "Unverified UPI handle"
+    },
+    "senderType": {
+      "header": "Organisational header",
+      "mobile": "Mobile number",
+      "international": "International number",
+      "email": "Email address",
+      "unknown": "Unknown"
+    },
+    "senderTypeLabel": "Sender type",
+    "claimedBrands": "Message claims to be from: {brands}",
+    "noRules": "No known scam pattern matched this message.",
+    "noClues": "No sender or link problems were identified.",
+    "formulaNote": "Combines sender/link score and message score with a noisy-OR formula: {formula}.",
+    "override": {
+      "secretsFloorModerate": "Strong signal (secrets requested) raises the floor to at least moderate risk.",
+      "secretsLookalikeFloorHigh": "Secrets requested plus a look-alike link raises the floor to high risk."
+    }
+  },
+  "dashboard": {
+    "title": "Saved analysis",
+    "intro": "This record holds only redacted text and the analysis. It expires automatically after 24 hours.",
+    "shareLinkLabel": "Share link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "delete": "Delete now",
+    "deleted": "Deleted.",
+    "expiresAt": "Expires: {time}",
+    "newScan": "Check another message",
+    "backHome": "Home",
+    "loadError": "This scan no longer exists or has expired.",
+    "shareHelp": "Anyone with this link can view this redacted analysis — nothing else is shared."
+  },
+  "share": {
+    "title": "Shared analysis",
+    "disclaimer": "You are viewing a redacted, shared copy of a scam-message analysis.",
+    "openFull": "Open full dashboard",
+    "home": "Check your own message",
+    "notFound": "This shared analysis no longer exists or has expired.",
+    "expiresAt": "Record expires: {time}"
+  },
+  "official": {
+    "title": "Verify & report — official channels",
+    "intro": "If you are unsure, or you have already lost money, use only these official channels. Never trust contact details given inside a suspicious message.",
+    "channel1Name": "National Cyber Crime Helpline — 1930",
+    "channel1Desc": "Report financial cyber fraud immediately (24×7, managed by State/UT police). Keep the SMS acknowledgement and complete your complaint on the portal within 24 hours.",
+    "channel1Action": "cybercrime.gov.in",
+    "channel1Url": "https://cybercrime.gov.in",
+    "channel2Name": "National Cybercrime Reporting Portal — cybercrime.gov.in",
+    "channel2Desc": "File complaints, track them, and use Report Suspect to flag suspicious URLs, phone numbers, WhatsApp/Telegram handles and SMS headers.",
+    "channel2Action": "Report a complaint",
+    "channel2Url": "https://cybercrime.gov.in",
+    "channel3Name": "Sanchar Saathi (Chakshu) — suspicious calls & SMS",
+    "channel3Desc": "Report suspected fraud communication received by call, SMS or WhatsApp — before you lose money. If money is already lost, use 1930 instead.",
+    "channel3Action": "sancharsaathi.gov.in",
+    "channel3Url": "https://sancharsaathi.gov.in/sfc",
+    "channel4Name": "RBI Complaint Management System",
+    "channel4Desc": "Unresolved complaint against a bank, NBFC or payment participant: first approach the entity, then RBI's Ombudsman portal. Help line 14448 (IVRS 24×7).",
+    "channel4Action": "cms.rbi.org.in",
+    "channel4Url": "https://cms.rbi.org.in",
+    "channel5Name": "NPCI — UPI transaction disputes",
+    "channel5Desc": "For failed, disputed or fraudulent UPI transactions raise it in your UPI app or bank first, then escalate via NPCI's dispute redressal.",
+    "channel5Action": "npci.org.in/upi-complaint",
+    "channel5Url": "https://www.npci.org.in/upi-complaint",
+    "banksTitle": "How to reach your bank safely",
+    "banksBody": "Use the bank's official app, the website you typed yourself, or the customer-care number on the back of your card or cheque book. Never call numbers that arrived in a message, and never share OTP, PIN, CVV or passwords — no genuine bank employee will ever ask."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "notFound": "Not found.",
+    "rateLimited": "Too many requests — please wait a moment.",
+    "badRequest": "The request could not be validated."
+  },
+  "safety": {
+    "disclaimer": "Analysis is a heuristic, not proof. This tool never claims a message is safe or certainly a scam. Links are parsed, never opened."
+  }
+}
