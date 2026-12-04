@@ -1,6 +1,6 @@
 # Codefreaks
 
-Codefreaks is a monorepo for the Scam Message Checker Android app and its shared redacted-message contract.
+Codefreaks is a monorepo for the Scamly Android app and its shared redacted-message contract.
 
 ## Repository layout
 

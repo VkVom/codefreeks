@@ -7,9 +7,11 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -35,6 +37,9 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = CANVAS
+        window.navigationBarColor = CANVAS
+        window.decorView.systemUiVisibility = 0
         permissionManager = PermissionManager(this)
         hasRequestedNotifications = savedInstanceState?.getBoolean(KEY_HAS_REQUESTED_NOTIFICATIONS) ?: false
         restoredScrollY = savedInstanceState?.getInt(KEY_SCROLL_Y) ?: 0
@@ -74,44 +79,63 @@ class MainActivity : Activity() {
         scrollContainer = scroll
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(40), dp(24), dp(32))
+            setPadding(dp(22), dp(22), dp(22), dp(30))
         }
         scroll.addView(
             content,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
 
-        content.addView(textView("Check a message before you act", 31f, INK, Typeface.SERIF), margin(bottom = 12))
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        brand.addView(ImageView(this).apply {
+            setImageResource(com.derne.scamchecker.R.drawable.scamly_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setBackgroundColor(0xFF080808.toInt())
+            contentDescription = "Scamly logo"
+        }, LinearLayout.LayoutParams(dp(46), dp(46)))
+        val brandText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+        }
+        brandText.addView(textView("Scamly", 21f, INK, bold = true))
+        brandText.addView(textView("PRIVATE MESSAGE CHECK", 10f, MUTED, bold = true).apply { letterSpacing = 0.12f })
+        brand.addView(brandText)
+        content.addView(brand, margin(bottom = 30))
+
+        content.addView(textView("Check a message\nbefore you act", 34f, INK, Typeface.SERIF), margin(bottom = 10))
         content.addView(
             textView(
-                "Tap Scan and approve screen sharing once. Keep it active to scan several apps without asking again.",
-                17f,
-                INK
+                "Scan a message on screen. Review a redacted result, with capture and OCR kept on this phone.",
+                16f,
+                MUTED
             ),
-            margin(bottom = 28)
+            margin(bottom = 24)
         )
 
         addInformationSection(
             content,
-            title = "What stays on this phone",
-            body = "Frames stay in memory on this phone. They are never logged, saved, or sent anywhere."
+            title = "Your screen stays yours",
+            body = "Frames stay in memory on this phone. Scamly does not save or send screenshots or raw OCR text."
         )
         addInformationSection(
             content,
             title = "When capture is active",
-            body = "Choose Entire screen in Android’s prompt to switch between apps. Android shows a capture indicator while the session is active. Tap Stop in the notification or system indicator to end it. Locking the phone or a secure screen can stop or block capture."
+            body = "Choose Entire screen in Android's prompt to switch between apps. Android shows a capture indicator while scanning is active. Tap Stop in the notification or system indicator to end it. Locking the phone or a secure screen can stop or block capture."
         )
 
-        content.addView(textView("Set up permissions", 22f, INK, Typeface.SERIF), margin(top = 8, bottom = 8))
+        content.addView(textView("Get set up", 25f, INK, Typeface.SERIF), margin(top = 12, bottom = 6))
         content.addView(
-            textView("Both permissions are checked again when you return from Settings.", 15f, MUTED),
-            margin(bottom = 16)
+            textView("Allow these once so Scamly can place the scan control over your messaging apps.", 15f, MUTED),
+            margin(bottom = 14)
         )
 
         addPermissionSection(
             content,
             title = "Display over other apps",
-            body = "Lets the floating scan button appear above your messaging app.",
+            body = "Shows the floating Scan control above the app you're viewing.",
             status = { overlayStatus = it },
             action = { overlayAction = it },
             buttonLabel = "Open overlay settings",
@@ -120,7 +144,7 @@ class MainActivity : Activity() {
         addPermissionSection(
             content,
             title = "Notifications",
-            body = "Android 13 and newer require this for the scan button’s visible service notification.",
+            body = "Keeps the scan service visible while the floating control is active.",
             status = { notificationStatus = it },
             action = { notificationAction = it },
             buttonLabel = "Allow notifications",
@@ -135,11 +159,11 @@ class MainActivity : Activity() {
         setActionEnabled(startOverlayAction, false)
         if (BuildConfig.DEBUG) {
             content.addView(
-                primaryButton("Open synthetic message sample", ::openCaptureSample),
+                secondaryButton("Open synthetic message sample", ::openCaptureSample),
                 margin(top = 10)
             )
             content.addView(
-                primaryButton("Open protected-screen test", ::openSecureTestScreen),
+                secondaryButton("Open protected-screen test", ::openSecureTestScreen),
                 margin(top = 10)
             )
         }
@@ -151,12 +175,12 @@ class MainActivity : Activity() {
     private fun addInformationSection(parent: LinearLayout, title: String, body: String) {
         val section = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(16), dp(18), dp(18))
-            background = roundedSurface()
+            setPadding(dp(18), dp(17), dp(18), dp(18))
+            background = roundedSurface(SURFACE, BORDER, 18)
         }
-        section.addView(textView(title, 18f, INK, Typeface.SERIF), margin(bottom = 6))
-        section.addView(textView(body, 15f, MUTED))
-        parent.addView(section, margin(bottom = 12))
+        section.addView(textView(title, 17f, INK, bold = true), margin(bottom = 7))
+        section.addView(textView(body, 14.5f, MUTED))
+        parent.addView(section, margin(bottom = 10))
     }
 
     private fun addPermissionSection(
@@ -170,15 +194,15 @@ class MainActivity : Activity() {
     ) {
         val section = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(16), dp(18), dp(18))
-            background = roundedSurface()
+            setPadding(dp(17), dp(16), dp(17), dp(16))
+            background = roundedSurface(SURFACE, BORDER, 16)
         }
-        section.addView(textView(title, 18f, INK, Typeface.SERIF), margin(bottom = 4))
-        section.addView(textView(body, 15f, MUTED), margin(bottom = 8))
-        val stateLabel = textView("", 14f, MUTED, bold = true)
+        section.addView(textView(title, 16f, INK, bold = true), margin(bottom = 4))
+        section.addView(textView(body, 14f, MUTED), margin(bottom = 8))
+        val stateLabel = textView("", 13f, MUTED, bold = true)
         status(stateLabel)
         section.addView(stateLabel, margin(bottom = 8))
-        val button = primaryButton(buttonLabel, onClick)
+        val button = secondaryButton(buttonLabel, onClick)
         action(button)
         section.addView(button, matchWidth())
         parent.addView(section, margin(bottom = 12))
@@ -209,9 +233,9 @@ class MainActivity : Activity() {
         setActionEnabled(startOverlayAction, startOverlayAction.isEnabled)
         startOverlayAction.text = if (OverlayService.isRunning) "Floating button running (Stop in notification)" else "Start floating scan button"
         setupStatus.text = if (OverlayService.isRunning) {
-            "The floating scan button is active. Use Stop in its notification to turn it off."
+            "Scan control is active. Use Stop in its notification to turn it off."
         } else if (state.allRequiredPermissionsGranted) {
-            "Permissions are set. Start the floating scan button when you are ready."
+            "You're ready to start scanning."
         } else {
             "Allow the permissions above to continue setup."
         }
@@ -224,7 +248,7 @@ class MainActivity : Activity() {
         }
         val intent = Intent(this, OverlayService::class.java).setAction(OverlayService.ACTION_START)
         startForegroundService(intent)
-        setupStatus.text = "Starting the floating scan button…"
+        setupStatus.text = "Starting the scan control..."
         startOverlayAction.isEnabled = false
         setActionEnabled(startOverlayAction, false)
     }
@@ -268,8 +292,21 @@ class MainActivity : Activity() {
 
     private fun setActionEnabled(action: Button, enabled: Boolean) {
         action.isEnabled = enabled
-        action.backgroundTintList = ColorStateList.valueOf(if (enabled) INK else DISABLED_SURFACE)
-        action.setTextColor(if (enabled) Color.WHITE else MUTED)
+        val primary = ::startOverlayAction.isInitialized && action === startOverlayAction
+        val fill = when {
+            primary && enabled -> PRIMARY
+            primary -> DISABLED_SURFACE
+            enabled -> SURFACE
+            else -> DISABLED_SURFACE
+        }
+        val text = when {
+            primary && enabled -> CANVAS
+            enabled -> INK
+            else -> MUTED
+        }
+        action.backgroundTintList = null
+        action.background = rippleBackground(fill, if (primary) 15 else 12, if (primary) null else BORDER)
+        action.setTextColor(text)
     }
 
     private fun onNotificationAction() {
@@ -287,9 +324,23 @@ class MainActivity : Activity() {
         text = label
         textSize = 15f
         isAllCaps = false
-        setTextColor(Color.WHITE)
-        backgroundTintList = ColorStateList.valueOf(INK)
-        minHeight = dp(50)
+        setTextColor(CANVAS)
+        backgroundTintList = null
+        background = rippleBackground(PRIMARY, 15, null)
+        minHeight = dp(54)
+        stateListAnimator = null
+        setOnClickListener { onClick() }
+    }
+
+    private fun secondaryButton(label: String, onClick: () -> Unit): Button = Button(this).apply {
+        text = label
+        textSize = 14f
+        isAllCaps = false
+        setTextColor(INK)
+        backgroundTintList = null
+        background = rippleBackground(SURFACE, 12, BORDER)
+        minHeight = dp(48)
+        stateListAnimator = null
         setOnClickListener { onClick() }
     }
 
@@ -308,10 +359,19 @@ class MainActivity : Activity() {
         includeFontPadding = true
     }
 
-    private fun roundedSurface(): GradientDrawable = GradientDrawable().apply {
-        setColor(SURFACE)
-        setStroke(dp(1), BORDER)
-        cornerRadius = dp(8).toFloat()
+    private fun roundedSurface(color: Int, stroke: Int, radiusDp: Int): GradientDrawable = GradientDrawable().apply {
+        setColor(color)
+        setStroke(dp(1), stroke)
+        cornerRadius = dp(radiusDp).toFloat()
+    }
+
+    private fun rippleBackground(color: Int, radiusDp: Int, stroke: Int?): RippleDrawable {
+        val content = GradientDrawable().apply {
+            setColor(color)
+            stroke?.let { setStroke(dp(1), it) }
+            cornerRadius = dp(radiusDp).toFloat()
+        }
+        return RippleDrawable(ColorStateList.valueOf(0x33777777), content, null)
     }
 
     private fun margin(top: Int = 0, bottom: Int = 0): LinearLayout.LayoutParams =
@@ -329,13 +389,14 @@ class MainActivity : Activity() {
         private const val REQUEST_NOTIFICATIONS = 4102
         private const val KEY_HAS_REQUESTED_NOTIFICATIONS = "has_requested_notifications"
         private const val KEY_SCROLL_Y = "onboarding_scroll_y"
-        private const val CANVAS = Color.WHITE
-        private const val SURFACE = Color.WHITE
-        private const val INK = 0xFF2F3437.toInt()
-        private const val MUTED = 0xFF6C7174.toInt()
-        private const val BORDER = 0xFFEAEAEA.toInt()
-        private const val GREEN_INK = 0xFF346538.toInt()
-        private const val AMBER_INK = 0xFF956400.toInt()
-        private const val DISABLED_SURFACE = 0xFFF1F2F2.toInt()
+        private const val CANVAS = 0xFF111213.toInt()
+        private const val SURFACE = 0xFF1B1D1F.toInt()
+        private const val PRIMARY = 0xFFF7F6F4.toInt()
+        private const val INK = 0xFFF7F6F4.toInt()
+        private const val MUTED = 0xFFB4B5B6.toInt()
+        private const val BORDER = 0xFF353739.toInt()
+        private const val GREEN_INK = 0xFFE2E5E3.toInt()
+        private const val AMBER_INK = 0xFFE8D8B5.toInt()
+        private const val DISABLED_SURFACE = 0xFF303234.toInt()
     }
 }

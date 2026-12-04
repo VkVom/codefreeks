@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/derne/scamchecker/capture/CaptureDebugActivity.kt": {
-    "mtime": 1796396401.8094845,
-    "seen": 1796396448.444096,
-    "ast_hash": "0ca0d50d62d6503418e16abaf17a56f0",
+    "mtime": 1796402974.0542932,
+    "seen": 1796403044.7270195,
+    "ast_hash": "389ee6a983c1d3c47685a7d47559b0ba",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/derne/scamchecker/capture/CaptureOutcome.kt": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/derne/scamchecker/capture/CaptureSampleActivity.kt": {
-    "mtime": 1796396040.208879,
-    "seen": 1796396247.2523825,
-    "ast_hash": "7f1caf4eda6fac920f488b23d06265cb",
+    "mtime": 1796403030.3151577,
+    "seen": 1796403044.7270195,
+    "ast_hash": "4841c8be41d2e3111af5f89cb397991b",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/derne/scamchecker/capture/CaptureService.kt": {
@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/derne/scamchecker/overlay/OverlayService.kt": {
-    "mtime": 1796394459.0092573,
-    "seen": 1796395054.61653,
-    "ast_hash": "57395fc4f2f3f7f8d71310fe841aafd7",
+    "mtime": 1796402784.8780446,
+    "seen": 1796403044.7270195,
+    "ast_hash": "25636ad50dc084cc6a6337e84cb38890",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/derne/scamchecker/permissions/PermissionManager.kt": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/derne/scamchecker/ui/MainActivity.kt": {
-    "mtime": 1796394639.5040166,
-    "seen": 1796395054.61653,
-    "ast_hash": "b7ba77b3144d86a2eec0522e8c12f52d",
+    "mtime": 1796404229.25721,
+    "seen": 1796404273.7402358,
+    "ast_hash": "3962ac5efdeacd4ac69ab23accbafa81",
     "semantic_hash": ""
   },
   "android/app/src/test/java/com/derne/scamchecker/ProjectSetupTest.kt": {
@@ -312,15 +312,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796374714.9742384,
-    "seen": 1796395054.61653,
-    "ast_hash": "35ca1ec270c6c85d85c34c0365195e45",
+    "mtime": 1796402784.8803055,
+    "seen": 1796403044.7280228,
+    "ast_hash": "26b197ce5bde5570886cc297af4e09b0",
     "semantic_hash": ""
   },
   "android/README.md": {
-    "mtime": 1796398774.9778855,
-    "seen": 1796398869.3301897,
-    "ast_hash": "e5a0e09f6a3db509ed0851ed79ced780",
+    "mtime": 1796402784.8790448,
+    "seen": 1796403044.7280228,
+    "ast_hash": "e9adc097209476785c485692ac82e133",
     "semantic_hash": ""
   },
   "contract/README.md": {
@@ -384,9 +384,15 @@
     "semantic_hash": ""
   },
   "docs/contract.md": {
-    "mtime": 1796398604.6801186,
-    "seen": 1796398869.3301897,
-    "ast_hash": "2c32f8124bfa950ce25c4f2bcc5dacfd",
+    "mtime": 1796398893.3060715,
+    "seen": 1796403044.7280228,
+    "ast_hash": "1f261e983092077d8ddb2deb621244d4",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/drawable-nodpi/scamly_logo.jpeg": {
+    "mtime": 1796403951.8505,
+    "seen": 1796404273.7402358,
+    "ast_hash": "69643e43ccf17ddf354db400d830b33e",
     "semantic_hash": ""
   }
 }

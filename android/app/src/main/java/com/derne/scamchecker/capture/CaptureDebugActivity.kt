@@ -28,7 +28,7 @@ class CaptureDebugActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = CANVAS
         window.navigationBarColor = CANVAS
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.decorView.systemUiVisibility = 0
 
         val outcome = runCatching {
             CaptureOutcome.valueOf(intent.getStringExtra(CaptureService.EXTRA_OUTCOME) ?: CaptureOutcome.CAPTURE_ERROR.name)
@@ -41,13 +41,13 @@ class CaptureDebugActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(24), dp(28), dp(24), dp(20))
+            setPadding(dp(22), dp(24), dp(22), dp(18))
             setBackgroundColor(CANVAS)
         }
-        root.addView(label("Scan result", 28f, INK, Typeface.SERIF), margin(bottom = 6))
+        root.addView(label("Scan result", 32f, INK, Typeface.SERIF), margin(bottom = 7))
         root.addView(
-            label("Text is OCR’d and redacted on this phone. Frames are not saved or sent.", 15f, MUTED),
-            margin(bottom = 16)
+            label("Text is OCR'd and redacted on this phone. Frames are not saved or sent.", 15f, MUTED),
+            margin(bottom = 18)
         )
 
         val content = when (outcome) {
@@ -66,9 +66,9 @@ class CaptureDebugActivity : Activity() {
             setLineSpacing(dp(4).toFloat(), 1f)
             setPadding(dp(16), dp(16), dp(16), dp(16))
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(Color.WHITE)
-                setStroke(dp(1), 0xFFE3E3DF.toInt())
-                cornerRadius = dp(8).toFloat()
+                setColor(SURFACE)
+                setStroke(dp(1), BORDER)
+                cornerRadius = dp(16).toFloat()
             }
             setTextIsSelectable(BuildConfig.DEBUG && outcome == CaptureOutcome.OCR_COMPLETE)
         }
@@ -81,9 +81,9 @@ class CaptureDebugActivity : Activity() {
             text = "Done"
             textSize = 16f
             isAllCaps = false
-            setTextColor(Color.WHITE)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(INK)
-            minHeight = dp(50)
+            setTextColor(CANVAS)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(BUTTON)
+            minHeight = dp(54)
             setOnClickListener { finish() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(14)
@@ -207,9 +207,12 @@ class CaptureDebugActivity : Activity() {
     }
 
     companion object {
-        private const val CANVAS = 0xFFF7F7F5.toInt()
-        private const val INK = 0xFF2F3437.toInt()
-        private const val MUTED = 0xFF6C7174.toInt()
-        private const val CHIP_SURFACE = 0xFFE5EAE8.toInt()
+        private const val CANVAS = 0xFF111213.toInt()
+        private const val SURFACE = 0xFF1B1D1F.toInt()
+        private const val BORDER = 0xFF353739.toInt()
+        private const val BUTTON = 0xFFF7F6F4.toInt()
+        private const val INK = 0xFFF7F6F4.toInt()
+        private const val MUTED = 0xFFB4B5B6.toInt()
+        private const val CHIP_SURFACE = 0xFF383A3C.toInt()
     }
 }

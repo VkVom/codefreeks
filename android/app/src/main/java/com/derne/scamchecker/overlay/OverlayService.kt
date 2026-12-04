@@ -157,7 +157,7 @@ class OverlayService : Service() {
         )
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_scan)
-            .setContentTitle("Scam Message Checker is ready")
+            .setContentTitle("Scamly is ready")
             .setContentText("Tap the small Scan icon to open the scan control.")
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)

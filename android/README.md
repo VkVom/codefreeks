@@ -1,6 +1,6 @@
 # Android app
 
-Native Kotlin app for the Scam Message Checker. Phase 1 keeps capture, OCR, and redaction on device and produces the shared redacted JSON contract.
+Native Kotlin app for Scamly. Phase 1 keeps capture, OCR, and redaction on device and produces the shared redacted JSON contract.
 
 `pipeline.RedactedMessageJson` emits the frozen v1 payload. `pipeline.ResultSender` currently uses `NoOpResultSender`; Phase 1 does not send results to a server. The contract and exact SBI example serialization are documented at `../docs/contract.md`.
 
