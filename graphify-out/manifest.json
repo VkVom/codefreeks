@@ -1,0 +1,392 @@
+{
+  "android/app/build.gradle.kts": {
+    "mtime": 1796398530.3378804,
+    "seen": 1796398869.3301897,
+    "ast_hash": "2123d67c09676a2b9699028534df2ac1",
+    "semantic_hash": ""
+  },
+  "android/app/src/androidTest/java/com/derne/scamchecker/redaction/RedactionAndroidCompatibilityTest.kt": {
+    "mtime": 1796392287.394008,
+    "seen": 1796395054.61653,
+    "ast_hash": "eaad780a2d25400912f5b11f4ef5b109",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/capture/BlankFrameDetector.kt": {
+    "mtime": 1796379299.298273,
+    "seen": 1796395054.61653,
+    "ast_hash": "c1c36c649723dd17769e2246f1e09f7d",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/capture/CaptureDebugActivity.kt": {
+    "mtime": 1796396401.8094845,
+    "seen": 1796396448.444096,
+    "ast_hash": "0ca0d50d62d6503418e16abaf17a56f0",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/capture/CaptureOutcome.kt": {
+    "mtime": 1796394443.6556692,
+    "seen": 1796395054.61653,
+    "ast_hash": "d4649c39a2b23d4e67c7efc44b241925",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/capture/CapturePolicies.kt": {
+    "mtime": 1796397781.3974183,
+    "seen": 1796397862.7789848,
+    "ast_hash": "bb665e59ecddf1416f7a54698f9d757c",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/capture/CaptureSampleActivity.kt": {
+    "mtime": 1796396040.208879,
+    "seen": 1796396247.2523825,
+    "ast_hash": "7f1caf4eda6fac920f488b23d06265cb",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/capture/CaptureService.kt": {
+    "mtime": 1796396943.6442819,
+    "seen": 1796397409.940001,
+    "ast_hash": "24b259a798f36430a7f8e80142ebdff4",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/capture/CaptureSessionPolicy.kt": {
+    "mtime": 1796394410.883111,
+    "seen": 1796395054.61653,
+    "ast_hash": "dbdbd6692272e51a229c60e37bb513f6",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/capture/ConsentActivity.kt": {
+    "mtime": 1796394459.0062575,
+    "seen": 1796395054.61653,
+    "ast_hash": "e098405b5bca5c70d6a8cdc4795c4496",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/capture/ScreenCapturer.kt": {
+    "mtime": 1796397793.4261072,
+    "seen": 1796397862.7789848,
+    "ast_hash": "25096d1ccfcc8ee0e70a7aaf83588350",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/capture/SecureTestActivity.kt": {
+    "mtime": 1796379545.4200075,
+    "seen": 1796395054.61653,
+    "ast_hash": "f1518f333ba561e386239d5d62bb21bd",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/extract/EntityProtector.kt": {
+    "mtime": 1796377019.0786922,
+    "seen": 1796395054.61653,
+    "ast_hash": "6355d432db80b2635cf014eb2488f0c9",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/extract/TimePhrases.kt": {
+    "mtime": 1796377019.0786922,
+    "seen": 1796395054.61653,
+    "ast_hash": "b54b9e463d41736b91e1c910f1eb523b",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/layout/ScreenLayoutSplitter.kt": {
+    "mtime": 1796395191.115546,
+    "seen": 1796395254.465376,
+    "ast_hash": "fc5e9775bd0437786bbccc047d5b34f1",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/model/Models.kt": {
+    "mtime": 1796375969.0914621,
+    "seen": 1796395054.61653,
+    "ast_hash": "6c86e0bc92e3bce75f3fda104d676cb5",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/ocr/MlKitOcrEngine.kt": {
+    "mtime": 1796386113.4015892,
+    "seen": 1796395054.61653,
+    "ast_hash": "bad0c8d149cfe61501aeda31e8a0830a",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/ocr/OcrEngine.kt": {
+    "mtime": 1796385724.283163,
+    "seen": 1796395054.61653,
+    "ast_hash": "6efcc46ea4604d965c33794f9d17e702",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/ocr/ScriptDetector.kt": {
+    "mtime": 1796385677.8299572,
+    "seen": 1796395054.61653,
+    "ast_hash": "326c1f834e977f891c72a0a76b89dd7d",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/overlay/OverlayPositionPolicy.kt": {
+    "mtime": 1796390330.5533626,
+    "seen": 1796395054.61653,
+    "ast_hash": "2a90b2b5f1144d4cb76b34cee1499593",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/overlay/OverlayService.kt": {
+    "mtime": 1796394459.0092573,
+    "seen": 1796395054.61653,
+    "ast_hash": "57395fc4f2f3f7f8d71310fe841aafd7",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/permissions/PermissionManager.kt": {
+    "mtime": 1796377754.595089,
+    "seen": 1796395054.61653,
+    "ast_hash": "4ecc6ec9cc0d330d4142cde5600bd745",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/permissions/PermissionPolicy.kt": {
+    "mtime": 1796377754.5940876,
+    "seen": 1796395054.61653,
+    "ast_hash": "722e71899ca0a5ccee3424d83b6bf94a",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/pipeline/ScanPipeline.kt": {
+    "mtime": 1796389389.645311,
+    "seen": 1796395054.61653,
+    "ast_hash": "6ce6a7b3b8bb2c667bf92c47020df6a6",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/redaction/Checksums.kt": {
+    "mtime": 1796376555.3006341,
+    "seen": 1796395054.61653,
+    "ast_hash": "dc8757feaf9ffbc431c2b42c76c22e65",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/redaction/Keywords.kt": {
+    "mtime": 1796377019.0786922,
+    "seen": 1796395054.61653,
+    "ast_hash": "e7a47b5c84a9d4cf6bbd4a9f5990d0bd",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/redaction/RedactionEngine.kt": {
+    "mtime": 1796376156.4192154,
+    "seen": 1796395054.61653,
+    "ast_hash": "2777dc530b31672fdd5ce0e8a174ff38",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/redaction/Redactor.kt": {
+    "mtime": 1796390262.7424524,
+    "seen": 1796395054.61653,
+    "ast_hash": "1d6bc12bc98f527d5090da4c90a4af0d",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/text/TextNormalizer.kt": {
+    "mtime": 1796376555.3006341,
+    "seen": 1796395054.61653,
+    "ast_hash": "6b655215324488b0dd788c3fac5e43b8",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/ui/MainActivity.kt": {
+    "mtime": 1796394639.5040166,
+    "seen": 1796395054.61653,
+    "ast_hash": "b7ba77b3144d86a2eec0522e8c12f52d",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/ProjectSetupTest.kt": {
+    "mtime": 1796373748.5584877,
+    "seen": 1796395054.61653,
+    "ast_hash": "a97355716767dfe5c38a5fded5ff5f65",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/capture/CapturePolicyTest.kt": {
+    "mtime": 1796397781.4317517,
+    "seen": 1796397862.7789848,
+    "ast_hash": "076ef2ea29e70b60ceb7811199dab418",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/capture/CaptureSessionPolicyTest.kt": {
+    "mtime": 1796394557.4902556,
+    "seen": 1796395054.61653,
+    "ast_hash": "f8209943375f1c588cc34a95f249768a",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/layout/ScreenLayoutSplitterTest.kt": {
+    "mtime": 1796395191.1963248,
+    "seen": 1796395254.465376,
+    "ast_hash": "033ac0f9bb1498e805739e497829573b",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/ocr/ScreenProtectionTextPolicyTest.kt": {
+    "mtime": 1796385618.254418,
+    "seen": 1796395054.61653,
+    "ast_hash": "a52d3038885c563cb9fe0f37dc3aded4",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/ocr/ScriptDetectorTest.kt": {
+    "mtime": 1796385618.2534122,
+    "seen": 1796395054.61653,
+    "ast_hash": "16c21c7c99c6e9e7933d24090a61a96d",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/overlay/FloatingControlPolicyTest.kt": {
+    "mtime": 1796390279.7868462,
+    "seen": 1796395054.61653,
+    "ast_hash": "1f7d7cb7328b59d15d3d5ac6ad42aa47",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/overlay/OverlayPositionPolicyTest.kt": {
+    "mtime": 1796378687.1494615,
+    "seen": 1796395054.61653,
+    "ast_hash": "1dfed99c176d360e4bc2e6b59551ee95",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/permissions/PermissionPolicyTest.kt": {
+    "mtime": 1796377639.0573366,
+    "seen": 1796395054.61653,
+    "ast_hash": "3627d3ac0afe8324b275784399250a6c",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/pipeline/ScanPipelineTest.kt": {
+    "mtime": 1796389350.0801506,
+    "seen": 1796395054.61653,
+    "ast_hash": "e590e995815990990b2af75f41bb8289",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/redaction/ChecksumsTest.kt": {
+    "mtime": 1796375859.2835028,
+    "seen": 1796395054.61653,
+    "ast_hash": "eb021eaac14115063ca56488ef702f1c",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/redaction/RedactionEngineTest.kt": {
+    "mtime": 1796376996.8762248,
+    "seen": 1796395054.61653,
+    "ast_hash": "a9b3996683d4f763748513e5f9771914",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/text/TextNormalizerTest.kt": {
+    "mtime": 1796376263.7785592,
+    "seen": 1796395054.61653,
+    "ast_hash": "ba3136b43f6a6b71ad3ad3cf1df13ab6",
+    "semantic_hash": ""
+  },
+  "android/build.gradle.kts": {
+    "mtime": 1796373748.312864,
+    "seen": 1796395054.61653,
+    "ast_hash": "f3810551a669aa823185746541b574ef",
+    "semantic_hash": ""
+  },
+  "android/gradlew": {
+    "mtime": 1796374000.9196224,
+    "seen": 1796395054.61653,
+    "ast_hash": "65578da0358a01f31a6a78dfcf47e2bf",
+    "semantic_hash": ""
+  },
+  "android/settings.gradle.kts": {
+    "mtime": 1796373748.3108828,
+    "seen": 1796395054.61653,
+    "ast_hash": "66ce60b37b20b30c80c8c73fa555f4b7",
+    "semantic_hash": ""
+  },
+  "contract/examples/sbi-otp-scam.json": {
+    "mtime": 1796374714.9921472,
+    "seen": 1796395054.61653,
+    "ast_hash": "27fe5232853c4686bc079c03b05cde57",
+    "semantic_hash": ""
+  },
+  "contract/schema/redacted-message.v1.schema.json": {
+    "mtime": 1796374714.9901474,
+    "seen": 1796395054.61653,
+    "ast_hash": "9775bc9946d36ea0b11db5b77d2c5405",
+    "semantic_hash": ""
+  },
+  ".github/pull_request_template.md": {
+    "mtime": 1796374714.980149,
+    "seen": 1796395054.61653,
+    "ast_hash": "a1dcda92760ff03d4f52c6085f9b6908",
+    "semantic_hash": ""
+  },
+  ".github/workflows/android-ci.yml": {
+    "mtime": 1796374752.0651948,
+    "seen": 1796395054.61653,
+    "ast_hash": "b3977660ca1ecf6f05339ac16b53d86f",
+    "semantic_hash": ""
+  },
+  ".github/workflows/web-ci.yml": {
+    "mtime": 1796374714.9831493,
+    "seen": 1796395054.61653,
+    "ast_hash": "d55b1f6076c76d51cda1edd424cdf8bc",
+    "semantic_hash": ""
+  },
+  "CONTRIBUTING.md": {
+    "mtime": 1796374714.9751475,
+    "seen": 1796395054.61653,
+    "ast_hash": "67a5f2238f9545de200062622ea7c621",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796374714.9742384,
+    "seen": 1796395054.61653,
+    "ast_hash": "35ca1ec270c6c85d85c34c0365195e45",
+    "semantic_hash": ""
+  },
+  "android/README.md": {
+    "mtime": 1796398774.9778855,
+    "seen": 1796398869.3301897,
+    "ast_hash": "e5a0e09f6a3db509ed0851ed79ced780",
+    "semantic_hash": ""
+  },
+  "contract/README.md": {
+    "mtime": 1796398612.0860155,
+    "seen": 1796398869.3301897,
+    "ast_hash": "a331260e84708f882d424ee5db1bd411",
+    "semantic_hash": ""
+  },
+  "contract/vectors/README.md": {
+    "mtime": 1796374714.9941483,
+    "seen": 1796395054.61653,
+    "ast_hash": "a54c729dec2d80c3880b8133e56e2406",
+    "semantic_hash": ""
+  },
+  "docs/README.md": {
+    "mtime": 1796398612.0879886,
+    "seen": 1796398869.3301897,
+    "ast_hash": "b2e8ffd4061c203a16e7fa0b4e92d55b",
+    "semantic_hash": ""
+  },
+  "web/PLACEHOLDER.md": {
+    "mtime": 1796374714.9881482,
+    "seen": 1796395054.61653,
+    "ast_hash": "1807dcc5a43d18ad4a76610fec22e50a",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/capture/SyntheticSampleSet.kt": {
+    "mtime": 1796396159.1354842,
+    "seen": 1796396247.2523825,
+    "ast_hash": "d52219c7f919f47088c82d05b021dbb2",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/pipeline/SyntheticSampleRunTest.kt": {
+    "mtime": 1796396167.156441,
+    "seen": 1796396247.2523825,
+    "ast_hash": "e6555e8720bceb24a0679869b81a68b9",
+    "semantic_hash": ""
+  },
+  "docs/step-7-synthetic-validation.md": {
+    "mtime": 1796398795.6910615,
+    "seen": 1796398869.3301897,
+    "ast_hash": "c9f8bcfc31276e2fd42301db2ef951c9",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/pipeline/RedactedMessageJson.kt": {
+    "mtime": 1796398774.974879,
+    "seen": 1796398869.3301897,
+    "ast_hash": "3a587e66be69c241573893c9f5b07d56",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/java/com/derne/scamchecker/pipeline/ResultSender.kt": {
+    "mtime": 1796398588.5500748,
+    "seen": 1796398869.3301897,
+    "ast_hash": "5bccb18fa0005470c1b406920815d372",
+    "semantic_hash": ""
+  },
+  "android/app/src/test/java/com/derne/scamchecker/pipeline/RedactedMessageJsonTest.kt": {
+    "mtime": 1796398542.942008,
+    "seen": 1796398869.3301897,
+    "ast_hash": "511dd3f6e3d83276e2b49cfe8ddb1268",
+    "semantic_hash": ""
+  },
+  "docs/contract.md": {
+    "mtime": 1796398604.6801186,
+    "seen": 1796398869.3301897,
+    "ast_hash": "2c32f8124bfa950ce25c4f2bcc5dacfd",
+    "semantic_hash": ""
+  }
+}
