@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "bodyText": "SBI: Your account will be blocked today. Share OTP [OTP] now or visit http://sbi-kyc.xyz/verify",
+  "senderHint": "VM-SBIINB",
+  "receivedAtHint": {
+    "timeText": "10:32 AM",
+    "dateLabel": "Yesterday",
+    "parsed": null
+  },
+  "redactions": [
+    {"type": "OTP", "count": 1}
+  ],
+  "extracted": {
+    "urls": ["http://sbi-kyc.xyz/verify"],
+    "phones": [],
+    "upiIds": [],
+    "emails": [],
+    "mentionedTimes": ["today"]
+  },
+  "ocrLanguage": "en",
+  "ocrConfidence": 0.94,
+  "timestamp": "2026-12-04T13:10:00+05:30"
+}

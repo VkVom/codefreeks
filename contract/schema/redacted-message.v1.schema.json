@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codefreaks.invalid/contract/redacted-message.v1.schema.json",
+  "title": "RedactedMessage v1",
+  "description": "On-device redacted message output. Example values are synthetic.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "bodyText",
+    "senderHint",
+    "receivedAtHint",
+    "redactions",
+    "extracted",
+    "ocrLanguage",
+    "ocrConfidence",
+    "timestamp"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "bodyText": {
+      "type": "string"
+    },
+    "senderHint": {
+      "type": ["string", "null"]
+    },
+    "receivedAtHint": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["timeText", "dateLabel", "parsed"],
+          "properties": {
+            "timeText": {"type": ["string", "null"]},
+            "dateLabel": {"type": ["string", "null"]},
+            "parsed": {"type": ["string", "null"], "format": "date-time"}
+          }
+        }
+      ]
+    },
+    "redactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "count"],
+        "properties": {
+          "type": {
+            "enum": ["OTP", "PIN", "CVV", "PASSWORD", "CARD_NO", "AADHAAR", "ID_NUMBER", "PAN", "ACCOUNT_NO"]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "extracted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["urls", "phones", "upiIds", "emails", "mentionedTimes"],
+      "properties": {
+        "urls": {"type": "array", "items": {"type": "string", "format": "uri"}},
+        "phones": {"type": "array", "items": {"type": "string"}},
+        "upiIds": {"type": "array", "items": {"type": "string"}},
+        "emails": {"type": "array", "items": {"type": "string", "format": "email"}},
+        "mentionedTimes": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "ocrLanguage": {
+      "enum": ["en", "hi", "mixed", "unknown"]
+    },
+    "ocrConfidence": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
