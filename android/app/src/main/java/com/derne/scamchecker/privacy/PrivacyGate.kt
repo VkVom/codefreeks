@@ -22,9 +22,11 @@ object PrivacyGate {
                 Triple(RedactionType.ACCOUNT_NO, Regex("(?i)(?:account|acct|a/c)(?:\\s*(?:number|no))?\\D{0,20}([0-9]{9,18})"), ViolationCode.LEAK_ACCOUNT_NO)
             )
             specs.forEach { (type, regex, _) -> regex.findAll(value).forEach { match ->
-                val group = if (match.groups.size > 1 && match.groups[1] != null) match.groups[1]!! else match
-                val actualType = if (type == RedactionType.CARD_NO && !luhn(group.value.filter(Char::isDigit))) return@forEach else type
-                if ("[${actualType.name}]" !in group.value) findings.getOrPut(field) { mutableListOf() }.add(group.range to actualType)
+                val g = if (match.groups.size > 1) match.groups[1] else null
+                val text = g?.value ?: match.value
+                val range = g?.range ?: match.range
+                val actualType = if (type == RedactionType.CARD_NO && !luhn(text.filter(Char::isDigit))) return@forEach else type
+                if ("[${actualType.name}]" !in text) findings.getOrPut(field) { mutableListOf() }.add(range to actualType)
             } }
         }
         scan("bodyText", candidate.bodyText); scan("senderHint", candidate.senderHint)
