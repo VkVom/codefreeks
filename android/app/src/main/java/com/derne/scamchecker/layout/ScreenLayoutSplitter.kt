@@ -15,14 +15,15 @@ object ScreenLayoutSplitter {
     private val datePattern = Regex("(?i)^(?:today|yesterday|\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?|[a-z]{3,9}\\s+\\d{1,2})$")
     private val emailPattern = Regex("[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", RegexOption.IGNORE_CASE)
     private val fromPattern = Regex("(?i)^from\\s*:\\s*(.*)$")
-    private val appChromeLabels = setOf("inbox", "search", "chats", "whatsapp", "messages", "gmail", "mail", "sms", "sent", "starred")
+    private val appChromeLabels = setOf("inbox", "search", "chats", "whatsapp", "messages", "gmail", "mail", "sms", "sent", "starred", "reply", "message")
 
     fun split(blocks: List<OcrBlock>, width: Int, height: Int): SplitScreenText {
         if (blocks.isEmpty() || width <= 0 || height <= 0) return SplitScreenText(null, "", null)
         val ordered = blocks.filter { it.text.isNotBlank() }
             .sortedWith(compareBy<OcrBlock> { it.box.top }.thenBy { it.box.left })
-        val footerTop = (height * FOOTER_START).toInt()
-        val content = ordered.filter { it.box.top < footerTop }
+        // Keep all recognized message lines, including bubbles near the bottom
+        // of the screen. Known app chrome is filtered explicitly below.
+        val content = ordered
         val headerCandidate = content.firstOrNull { block ->
             block.box.top < height * HEADER_END && isHeaderCandidate(block.text)
         }
@@ -94,5 +95,4 @@ object ScreenLayoutSplitter {
     private const val FROM_LINE_GAP = 80
     private const val TIME_ZONE_START = 0.18
     private const val TIME_RIGHT_EDGE = 0.55
-    private const val FOOTER_START = 0.88
 }

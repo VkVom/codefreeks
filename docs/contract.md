@@ -1,6 +1,6 @@
 # RedactedMessage contract — version 1
 
-This is the frozen Phase 1 app/server boundary. The machine-readable definition is [`../contract/schema/redacted-message.v1.schema.json`](../contract/schema/redacted-message.v1.schema.json); the synthetic positive example is [`../contract/examples/sbi-otp-scam.json`](../contract/examples/sbi-otp-scam.json).
+This is the frozen Android-to-server boundary. The machine-readable definition is [`../contract/schema/redacted-message.v1.schema.json`](../contract/schema/redacted-message.v1.schema.json); the synthetic positive example is [`../contract/examples/sbi-otp-scam.json`](../contract/examples/sbi-otp-scam.json).
 
 ```json
 {
@@ -34,7 +34,7 @@ This is the frozen Phase 1 app/server boundary. The machine-readable definition 
 - `timestamp` is the ISO date-time when the redacted result was produced.
 - Additional properties are rejected. Do not add screenshots, bitmaps, raw OCR, or original message text.
 
-Version 1 is frozen. Additive or breaking changes require an explicitly reviewed schema version; breaking changes must use a new version rather than silently changing v1. Phase 1 has no transport: `ResultSender` is a no-op, so this JSON is produced locally and is not uploaded or persisted.
+Version 1 is frozen. Additive or breaking changes require an explicitly reviewed schema version; breaking changes must use a new version rather than silently changing v1. Android sends this redacted payload to the configured server. The server validates and redacts it again, analyzes it, and stores the redacted payload and result for up to 24 hours. Screenshots and raw OCR text are never part of the contract.
 
 ## Verification
 

@@ -43,7 +43,7 @@ internal object EntityProtector {
             val withoutTrailingPunctuation = trailingUrlPunctuation.replace(raw, "")
             val trailingPunctuation = raw.substring(withoutTrailingPunctuation.length)
             val masked = maskQueryValues(withoutTrailingPunctuation)
-            (masked + trailingPunctuation) to masked
+            (masked + trailingPunctuation) to absoluteUrl(masked)
         }
         state.protect(email, ExtractedField.EMAILS)
         state.protect(upi, ExtractedField.UPI_IDS)
@@ -51,7 +51,7 @@ internal object EntityProtector {
             val withoutTrailingPunctuation = trailingUrlPunctuation.replace(raw, "")
             val trailingPunctuation = raw.substring(withoutTrailingPunctuation.length)
             val masked = maskQueryValues(withoutTrailingPunctuation)
-            (masked + trailingPunctuation) to masked
+            (masked + trailingPunctuation) to absoluteUrl(masked)
         }
 
         val phoneMatches = phone.findAll(state.text).mapNotNull { match ->
@@ -76,6 +76,12 @@ internal object EntityProtector {
 
     private fun maskQueryValues(value: String): String = queryValue.replace(value) { match ->
         "${match.groupValues[1]}=[MASKED]"
+    }
+
+    private fun absoluteUrl(value: String): String = when {
+        value.startsWith("https://", ignoreCase = true) -> "https://${value.substring(8)}"
+        value.startsWith("http://", ignoreCase = true) -> "http://${value.substring(7)}"
+        else -> "http://$value"
     }
 
     private enum class ExtractedField { URLS, PHONES, UPI_IDS, EMAILS }

@@ -2,7 +2,6 @@ package com.derne.scamchecker.capture
 
 import android.app.Activity
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -28,12 +27,15 @@ class CaptureDebugActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = CANVAS
         window.navigationBarColor = CANVAS
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.decorView.systemUiVisibility = 0
 
         val outcome = runCatching {
             CaptureOutcome.valueOf(intent.getStringExtra(CaptureService.EXTRA_OUTCOME) ?: CaptureOutcome.CAPTURE_ERROR.name)
         }.getOrDefault(CaptureOutcome.CAPTURE_ERROR)
-        if (BuildConfig.DEBUG && outcome == CaptureOutcome.OCR_COMPLETE) debugResult = OcrDebugStore.take()
+        if (BuildConfig.DEBUG) {
+            val captured = OcrDebugStore.take()
+            if (outcome == CaptureOutcome.OCR_COMPLETE) debugResult = captured
+        }
         setContentView(createContent(outcome))
     }
 
@@ -41,18 +43,36 @@ class CaptureDebugActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(24), dp(28), dp(24), dp(20))
+            setPadding(dp(22), dp(24), dp(22), dp(18))
             setBackgroundColor(CANVAS)
         }
-        root.addView(label("Scan result", 28f, INK, Typeface.SERIF), margin(bottom = 6))
+        root.addView(label("Message check", 32f, INK, Typeface.SERIF), margin(bottom = 7))
         root.addView(
-            label("Text is OCR’d and redacted on this phone. Frames are not saved or sent.", 15f, MUTED),
-            margin(bottom = 16)
+            label("Your screenshot stays on your phone. Private details are hidden before Scamly checks the message.", 15f, MUTED),
+            margin(bottom = 18)
         )
 
+        if (outcome == CaptureOutcome.SERVER_ANALYSIS_COMPLETE) {
+            root.addView(
+                serverAnalysisView(),
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+            )
+            root.addView(doneButton(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(14)
+            })
+            return root
+        }
+
         val content = when (outcome) {
+            CaptureOutcome.SERVER_ANALYSIS_COMPLETE -> ""
+            CaptureOutcome.SERVER_ANALYSIS_ERROR -> "Scamly couldn't finish checking this message.\n\n${intent.getStringExtra(CaptureService.EXTRA_SERVER_ERROR) ?: "Check your server details and try again."}"
+            CaptureOutcome.PRIVACY_BLOCKED -> "Scamly couldn't safely prepare this message, so nothing was sent. Try scanning only the message bubble."
             CaptureOutcome.OCR_COMPLETE -> ocrContent()
-            CaptureOutcome.CAPTURE_BLOCKED -> "Couldn't scan this screen. Try another screen."
+            CaptureOutcome.CAPTURE_BLOCKED -> when (intent.getStringExtra(CaptureService.EXTRA_FAILURE_REASON)) {
+                "UNIFORM_NEAR_BLACK_FRAME" -> "The captured frame was uniformly near-black, so Scamly treated it as protected content."
+                "PROTECTION_WARNING_TEXT" -> "This app does not allow its screen to be captured. Try another screen."
+                else -> "Couldn't scan this screen. Try another screen."
+            }
             CaptureOutcome.CAPTURE_TIMEOUT -> "The screen didn't produce a usable frame in time. Return to the message and try again."
             CaptureOutcome.CAPTURE_ERROR, CaptureOutcome.OCR_ERROR -> "The scan couldn't finish. Try again."
             CaptureOutcome.NO_TEXT_FOUND -> "No readable text was found. Try a message with larger, clearer text."
@@ -66,9 +86,9 @@ class CaptureDebugActivity : Activity() {
             setLineSpacing(dp(4).toFloat(), 1f)
             setPadding(dp(16), dp(16), dp(16), dp(16))
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(Color.WHITE)
-                setStroke(dp(1), 0xFFE3E3DF.toInt())
-                cornerRadius = dp(8).toFloat()
+                setColor(SURFACE)
+                setStroke(dp(1), BORDER)
+                cornerRadius = dp(16).toFloat()
             }
             setTextIsSelectable(BuildConfig.DEBUG && outcome == CaptureOutcome.OCR_COMPLETE)
         }
@@ -77,18 +97,141 @@ class CaptureDebugActivity : Activity() {
             addView(body, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         root.addView(bodyScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        root.addView(Button(this).apply {
-            text = "Done"
-            textSize = 16f
-            isAllCaps = false
-            setTextColor(Color.WHITE)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(INK)
-            minHeight = dp(50)
-            setOnClickListener { finish() }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+        root.addView(doneButton(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(14)
         })
         return root
+    }
+
+    private fun doneButton() = Button(this).apply {
+        text = "Done"
+        textSize = 16f
+        isAllCaps = false
+        setTextColor(CANVAS)
+        backgroundTintList = android.content.res.ColorStateList.valueOf(BUTTON)
+        minHeight = dp(54)
+        setOnClickListener { finish() }
+    }
+
+    private fun serverAnalysisView(): View {
+        val raw = intent.getStringExtra(CaptureService.EXTRA_SERVER_RESPONSE)
+            ?: return messageCard("The server returned an empty result. Scan again.")
+        val result = runCatching {
+            org.json.JSONObject(raw).getJSONObject("result")
+        }.getOrNull() ?: return messageCard("The server result could not be displayed. Scan again.")
+
+        val band = result.optString("band", "unknown").lowercase(Locale.ROOT)
+        val (riskTitle, guidance, riskColor) = when (band) {
+            "high" -> Triple("High risk", "Do not open links or share codes. Contact the organization using its official app or number.", 0xFFFF7777.toInt())
+            "moderate" -> Triple("Moderate risk", "Pause before acting. Check with the organization using an official app or number.", 0xFFFFCA70.toInt())
+            "low" -> Triple("Low risk", "No strong warning signs found. Still be careful with unexpected requests.", 0xFF86D7A0.toInt())
+            else -> Triple("Risk is unclear", "Pause and check with the sender through a trusted channel.", INK)
+        }
+
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val summary = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = surfaceBackground()
+            addView(label("Message check", 13f, MUTED), margin(bottom = 8))
+            addView(label(riskTitle, 27f, riskColor, Typeface.DEFAULT_BOLD), margin(bottom = 10))
+            addView(label(guidance, 16f, INK))
+        }
+        content.addView(summary, margin(bottom = 12))
+
+        val details = TextView(this).apply {
+            text = serverAnalysisContent()
+            textSize = 15f
+            setTextColor(INK)
+            setLineSpacing(dp(4).toFloat(), 1f)
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            background = surfaceBackground()
+            visibility = View.GONE
+        }
+        val toggle = Button(this).apply {
+            text = "View more"
+            isAllCaps = false
+            setTextColor(INK)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(CHIP_SURFACE)
+            minHeight = dp(48)
+            setOnClickListener {
+                val showDetails = details.visibility != View.VISIBLE
+                details.visibility = if (showDetails) View.VISIBLE else View.GONE
+                text = if (showDetails) "View less" else "View more"
+            }
+        }
+        content.addView(toggle, margin(bottom = 10))
+        content.addView(details)
+
+        return ScrollView(this).apply {
+            isFillViewport = true
+            addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+    }
+
+    private fun messageCard(message: String) = TextView(this).apply {
+        text = message
+        textSize = 16f
+        setTextColor(INK)
+        setPadding(dp(16), dp(16), dp(16), dp(16))
+        background = surfaceBackground()
+    }
+
+    private fun surfaceBackground() = android.graphics.drawable.GradientDrawable().apply {
+        setColor(SURFACE)
+        setStroke(dp(1), BORDER)
+        cornerRadius = dp(16).toFloat()
+    }
+
+    private fun serverAnalysisContent(): CharSequence {
+        val raw = intent.getStringExtra(CaptureService.EXTRA_SERVER_RESPONSE)
+            ?: return "The server returned an empty result. Scan again."
+        return runCatching {
+            val response = org.json.JSONObject(raw)
+            val result = response.getJSONObject("result")
+            val message = response.getJSONObject("message")
+            buildString {
+                val explanation = result.optJSONObject("explanation")
+                val rules = explanation?.optJSONArray("rules")
+                if (rules != null && rules.length() > 0) {
+                    append("Why Scamly flagged it\n")
+                    for (index in 0 until rules.length()) {
+                        val rule = rules.optJSONObject(index) ?: continue
+                        append("- ").append(friendlyReason(rule.optString("family", "")))
+                        append('\n')
+                    }
+                }
+
+                val source = result.optJSONObject("source")
+                val urls = source?.optJSONArray("urls")
+                if (urls != null && urls.length() > 0) {
+                    append("\nLinks in the message\n")
+                    for (index in 0 until urls.length()) {
+                        val item = urls.optJSONObject(index) ?: continue
+                        append("- ").append(item.optString("host", "Website link"))
+                        append('\n')
+                    }
+                }
+
+                append("\nMessage checked\n\n").append(message.optString("bodyText", ""))
+                append("\n\nScamly can make mistakes. Verify unexpected requests using the organization's official app or phone number.")
+            }
+        }.getOrElse { "The server result could not be displayed. Scan again." }
+    }
+
+    private fun friendlyReason(family: String): String = when (family) {
+        "asksForSecrets" -> "It asks for a code, PIN or password."
+        "remoteAccess" -> "It asks you to install an app or share your screen."
+        "threat" -> "It threatens to block or suspend something."
+        "urgency" -> "It pressures you to act quickly."
+        "prize" -> "It offers a prize, refund or reward."
+        "kyc" -> "It asks you to update identity details."
+        "paymentPressure" -> "It asks you to pay a fee or send money."
+        "authority" -> "It claims to be from an official organization."
+        "secrecy" -> "It asks you to keep this secret."
+        "jobScam" -> "It offers a job or easy money."
+        "unknownCta" -> "It asks you to contact an unfamiliar number."
+        else -> "Something in the message needs a closer look."
     }
 
     private fun ocrContent(): CharSequence {
@@ -207,9 +350,12 @@ class CaptureDebugActivity : Activity() {
     }
 
     companion object {
-        private const val CANVAS = 0xFFF7F7F5.toInt()
-        private const val INK = 0xFF2F3437.toInt()
-        private const val MUTED = 0xFF6C7174.toInt()
-        private const val CHIP_SURFACE = 0xFFE5EAE8.toInt()
+        private const val CANVAS = 0xFF111213.toInt()
+        private const val SURFACE = 0xFF1B1D1F.toInt()
+        private const val BORDER = 0xFF353739.toInt()
+        private const val BUTTON = 0xFFF7F6F4.toInt()
+        private const val INK = 0xFFF7F6F4.toInt()
+        private const val MUTED = 0xFFB4B5B6.toInt()
+        private const val CHIP_SURFACE = 0xFF383A3C.toInt()
     }
 }

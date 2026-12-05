@@ -1,0 +1,29 @@
+databases:
+  - name: scamly-db
+    databaseName: scamly
+    user: scamly
+    plan: free
+    region: singapore
+    ipAllowList: []
+
+services:
+  - type: web
+    name: scamly
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: web
+    buildCommand: npm ci && npx prisma migrate deploy && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.20.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: scamly-db
+          property: connectionString
+      - key: SCAMLY_MOBILE_API_KEY
+        generateValue: true
+      - key: SCAMLY_DASHBOARD_API_KEY
+        generateValue: true

@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-test"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Scan {
+  id            String   @id
+  createdAt     DateTime @default(now())
+  expiresAt     DateTime
+  schemaVersion Int
+  payload       String
+  result        String
+  uiLanguage    String   @default("en")
+
+  @@index([expiresAt])
+}

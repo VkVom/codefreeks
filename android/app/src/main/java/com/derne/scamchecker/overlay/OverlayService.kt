@@ -157,7 +157,7 @@ class OverlayService : Service() {
         )
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_scan)
-            .setContentTitle("Scam Message Checker is ready")
+            .setContentTitle("Scamly is ready")
             .setContentText("Tap the small Scan icon to open the scan control.")
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
@@ -262,13 +262,21 @@ class OverlayService : Service() {
                 return
             }
             showCollapsed()
-            if (captureOutcome == CaptureOutcome.CAPTURE_BLOCKED || captureOutcome == CaptureOutcome.NO_TEXT_FOUND) {
+            if (captureOutcome == CaptureOutcome.NO_TEXT_FOUND ||
+                (captureOutcome == CaptureOutcome.CAPTURE_BLOCKED && !BuildConfig.DEBUG)
+            ) {
                 Toast.makeText(this@OverlayService, "Couldn't scan this screen. Try another screen.", Toast.LENGTH_SHORT).show()
                 return
             }
-            if (BuildConfig.DEBUG) {
+            if (captureOutcome == CaptureOutcome.SERVER_ANALYSIS_COMPLETE ||
+                captureOutcome == CaptureOutcome.SERVER_ANALYSIS_ERROR ||
+                captureOutcome == CaptureOutcome.PRIVACY_BLOCKED || BuildConfig.DEBUG
+            ) {
                 startActivity(Intent(this@OverlayService, CaptureDebugActivity::class.java)
                     .putExtra(CaptureService.EXTRA_OUTCOME, outcome)
+                    .putExtra(CaptureService.EXTRA_SERVER_RESPONSE, resultData?.getString(CaptureService.EXTRA_SERVER_RESPONSE))
+                    .putExtra(CaptureService.EXTRA_SERVER_ERROR, resultData?.getString(CaptureService.EXTRA_SERVER_ERROR))
+                    .putExtra(CaptureService.EXTRA_FAILURE_REASON, resultData?.getString(CaptureService.EXTRA_FAILURE_REASON))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } else if (outcome == CaptureOutcome.CAPTURE_TIMEOUT.name || outcome == CaptureOutcome.CAPTURE_ERROR.name) {
                 Toast.makeText(this@OverlayService, "Screen capture didn't finish. Try again.", Toast.LENGTH_SHORT).show()

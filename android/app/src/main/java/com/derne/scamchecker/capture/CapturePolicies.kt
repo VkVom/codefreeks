@@ -2,9 +2,11 @@ package com.derne.scamchecker.capture
 
 /** Pure pixel checks so protected-frame behavior can be tested on the JVM. */
 object BlankFramePolicy {
-    private const val DARK_CHANNEL_MAX = 32
+    // Secure-window captures are blacked out. Ordinary dark-mode apps use
+    // charcoal/colored backgrounds, so do not classify those as protected.
+    private const val DARK_CHANNEL_MAX = 8
     private const val CHANNEL_TOLERANCE = 5
-    private const val REQUIRED_MATCH_FRACTION = 0.95
+    private const val REQUIRED_MATCH_FRACTION = 1.0
     private const val MIN_SAMPLE_COUNT = 16
 
     fun isProtectedDarkFrame(samples: IntArray): Boolean {

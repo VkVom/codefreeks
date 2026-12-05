@@ -21,6 +21,9 @@ import com.derne.scamchecker.ocr.OcrEngine
 import com.derne.scamchecker.ocr.ScreenProtectionTextPolicy
 import com.derne.scamchecker.overlay.OverlayService
 import com.derne.scamchecker.pipeline.ScanPipeline
+import com.derne.scamchecker.pipeline.ScanApiClient
+import com.derne.scamchecker.privacy.GateResult
+import com.derne.scamchecker.privacy.PrivacyGate
 
 /** Keeps one user-consented projection session alive and captures a fresh frame per tap. */
 class CaptureService : Service() {
@@ -128,6 +131,7 @@ class CaptureService : Service() {
                     if (!result.bitmap.isRecycled) result.bitmap.recycle()
                     Log.i(TAG, "captureToOcrMs=$captureToOcrMs ocrMs=$ocrMs")
                     mainHandler.post {
+                        var failureReason: String? = null
                         val outcome = if (ocrResult.isFailure) {
                             CaptureOutcome.OCR_ERROR
                         } else {
@@ -135,7 +139,10 @@ class CaptureService : Service() {
                             currentOcrBlockCount = recognized.blocks.size
                             val rawText = recognized.blocks.joinToString("\n") { it.text }.trim()
                             when {
-                                ScreenProtectionTextPolicy.isProtectionWarning(rawText) -> CaptureOutcome.CAPTURE_BLOCKED
+                                ScreenProtectionTextPolicy.isProtectionWarning(rawText) -> {
+                                    failureReason = "PROTECTION_WARNING_TEXT"
+                                    CaptureOutcome.CAPTURE_BLOCKED
+                                }
                                 recognized.blocks.none { it.text.isNotBlank() } -> CaptureOutcome.NO_TEXT_FOUND
                                 else -> {
                                     val message = try {
@@ -146,20 +153,43 @@ class CaptureService : Service() {
                                     if (message == null) {
                                         CaptureOutcome.OCR_ERROR
                                     } else {
-                                        OcrDebugStore.publish(
-                                            OcrDebugResult(message, recognized.language, recognized.averageConfidence,
-                                                recognized.blocks.size, captureToOcrMs, ocrMs, recognized.containsKannada)
-                                        )
-                                        CaptureOutcome.OCR_COMPLETE
+                                        when (val gate = PrivacyGate.approve(message)) {
+                                            is GateResult.Blocked -> finishScan(
+                                                CaptureOutcome.PRIVACY_BLOCKED,
+                                                receiver,
+                                                failureReason = gate.report.violations.joinToString(",") { it.name }
+                                            )
+                                            is GateResult.Approved -> {
+                                                val approvedMessage = gate.message.message
+                                                OcrDebugStore.publish(
+                                                    OcrDebugResult(approvedMessage, recognized.language, recognized.averageConfidence,
+                                                        recognized.blocks.size, captureToOcrMs, ocrMs, recognized.containsKannada)
+                                                )
+                                                ScanApiClient.submit(this@CaptureService, gate.message) { response ->
+                                                    response.onSuccess { json ->
+                                                        finishScan(CaptureOutcome.SERVER_ANALYSIS_COMPLETE, receiver, serverResponse = json)
+                                                    }.onFailure { error ->
+                                                        finishScan(
+                                                            CaptureOutcome.SERVER_ANALYSIS_ERROR,
+                                                            receiver,
+                                                            serverError = error.message ?: "Could not reach the Scamly server."
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        return@post
                                     }
                                 }
                             }
                         }
-                        finishScan(outcome, receiver)
+                        finishScan(outcome, receiver, failureReason = failureReason)
                     }
                 }
             }
-            FrameCaptureResult.Blocked -> finishScan(CaptureOutcome.CAPTURE_BLOCKED, receiver)
+            FrameCaptureResult.Blocked -> finishScan(
+                CaptureOutcome.CAPTURE_BLOCKED, receiver, failureReason = "UNIFORM_NEAR_BLACK_FRAME"
+            )
             FrameCaptureResult.TimedOut -> finishScan(CaptureOutcome.CAPTURE_TIMEOUT, receiver)
             FrameCaptureResult.Failed -> finishScan(CaptureOutcome.CAPTURE_ERROR, receiver)
         }
@@ -169,13 +199,19 @@ class CaptureService : Service() {
         if (!sessionEnded) endSession(CaptureOutcome.SESSION_ENDED)
     }
 
-    private fun finishScan(outcome: CaptureOutcome, receiver: ResultReceiver?) {
+    private fun finishScan(
+        outcome: CaptureOutcome,
+        receiver: ResultReceiver?,
+        serverResponse: String? = null,
+        serverError: String? = null,
+        failureReason: String? = null
+    ) {
         if (!scanInFlight) return
         scanInFlight = false
         pendingScanReceiver = null
         val elapsedMs = (SystemClock.elapsedRealtime() - scanStartedAtMs).coerceAtLeast(0L)
         Log.i(TAG, "outcome=${outcome.name} ocrBlockCount=$currentOcrBlockCount elapsedMs=$elapsedMs")
-        receiver?.sendOutcome(outcome)
+        receiver?.sendOutcome(outcome, serverResponse, serverError, failureReason)
         runCatching { startService(Intent(this, OverlayService::class.java).setAction(OverlayService.ACTION_SCAN_FINISHED)) }
     }
 
@@ -208,7 +244,7 @@ class CaptureService : Service() {
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_scan)
             .setContentTitle("Screen capture is active")
-            .setContentText("This scan stays on your phone. Stop it with Android's capture indicator.")
+            .setContentText("Screenshots stay on your phone; redacted text is sent for analysis.")
             .setCategory(Notification.CATEGORY_SERVICE).setOngoing(true)
             .addAction(Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel, "Stop scan", stopPendingIntent).build())
             .build()
@@ -250,8 +286,18 @@ class CaptureService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun ResultReceiver.sendOutcome(outcome: CaptureOutcome) {
-        send(outcome.ordinal, Bundle().apply { putString(EXTRA_OUTCOME, outcome.name) })
+    private fun ResultReceiver.sendOutcome(
+        outcome: CaptureOutcome,
+        serverResponse: String? = null,
+        serverError: String? = null,
+        failureReason: String? = null
+    ) {
+        send(outcome.ordinal, Bundle().apply {
+            putString(EXTRA_OUTCOME, outcome.name)
+            serverResponse?.let { putString(EXTRA_SERVER_RESPONSE, it) }
+            serverError?.let { putString(EXTRA_SERVER_ERROR, it) }
+            failureReason?.let { putString(EXTRA_FAILURE_REASON, it) }
+        })
     }
 
     companion object {
@@ -265,6 +311,9 @@ class CaptureService : Service() {
         const val EXTRA_SCAN_RESULT_RECEIVER = "capture_scan_result_receiver"
         const val EXTRA_SCAN_AFTER_READY = "capture_scan_after_ready"
         const val EXTRA_OUTCOME = "capture_outcome"
+        const val EXTRA_SERVER_RESPONSE = "capture_server_response"
+        const val EXTRA_SERVER_ERROR = "capture_server_error"
+        const val EXTRA_FAILURE_REASON = "capture_failure_reason"
         private const val TAG = "ScamCheckerTiming"
         private const val CHANNEL_ID = "capture_session"
         private const val NOTIFICATION_ID = 3022

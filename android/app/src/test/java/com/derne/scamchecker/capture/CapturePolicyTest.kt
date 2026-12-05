@@ -7,9 +7,9 @@ import org.junit.Test
 
 class CapturePolicyTest {
     @Test
-    fun identifiesNearlyUniformDarkProtectedFrames() {
-        val pixels = IntArray(256) { 0xFF101010.toInt() }
-        pixels[20] = 0xFF121111.toInt()
+    fun identifiesUniformNearBlackProtectedFrames() {
+        val pixels = IntArray(256) { 0xFF000000.toInt() }
+        pixels[20] = 0xFF020101.toInt()
 
         assertTrue(BlankFramePolicy.isProtectedDarkFrame(pixels))
     }

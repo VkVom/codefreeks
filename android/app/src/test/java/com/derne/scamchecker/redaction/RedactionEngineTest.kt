@@ -81,7 +81,7 @@ class RedactionEngineTest {
         assertTrue(kannadaPostal.extracted.phones.isEmpty())
 
         val lowercase = RedactionEngine.process("Visit blocked.click now")
-        assertEquals(listOf("blocked.click"), lowercase.extracted.urls)
+        assertEquals(listOf("http://blocked.click"), lowercase.extracted.urls)
 
         val uppercase = RedactionEngine.process("Visit blocked.Click now")
         assertTrue(uppercase.extracted.urls.isEmpty())

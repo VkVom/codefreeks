@@ -23,20 +23,23 @@ class CaptureSampleActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = CANVAS
+        window.navigationBarColor = CANVAS
+        window.decorView.systemUiVisibility = 0
         sampleIndex = savedInstanceState?.getInt(KEY_SAMPLE_INDEX)?.coerceIn(SAMPLES.indices) ?: 0
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(28), dp(22), dp(24))
-            setBackgroundColor(0xFFF7F7F5.toInt())
+            setPadding(dp(22), dp(24), dp(22), dp(22))
+            setBackgroundColor(CANVAS)
         }
         val message = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(16))
+            setPadding(dp(18), dp(17), dp(18), dp(19))
             background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                setStroke(dp(1), 0xFFE5E5E2.toInt())
-                cornerRadius = dp(8).toFloat()
+                setColor(SURFACE)
+                setStroke(dp(1), BORDER)
+                cornerRadius = dp(16).toFloat()
             }
         }
         message.addView(text("VM-SYNTHETIC", 13f, MUTED, Typeface.DEFAULT_BOLD), margin(bottom = 8))
@@ -83,9 +86,9 @@ class CaptureSampleActivity : Activity() {
         text = label
         textSize = 15f
         isAllCaps = false
-        setTextColor(Color.WHITE)
-        backgroundTintList = android.content.res.ColorStateList.valueOf(INK)
-        minHeight = dp(48)
+        setTextColor(CANVAS)
+        backgroundTintList = android.content.res.ColorStateList.valueOf(BUTTON)
+        minHeight = dp(50)
         setOnClickListener { action() }
     }
 
@@ -113,8 +116,12 @@ class CaptureSampleActivity : Activity() {
 
     companion object {
         private const val KEY_SAMPLE_INDEX = "sample_index"
-        private const val INK = 0xFF2F3437.toInt()
-        private const val MUTED = 0xFF6C7174.toInt()
+        private const val CANVAS = 0xFF111213.toInt()
+        private const val SURFACE = 0xFF1B1D1F.toInt()
+        private const val BORDER = 0xFF353739.toInt()
+        private const val BUTTON = 0xFFF7F6F4.toInt()
+        private const val INK = 0xFFF7F6F4.toInt()
+        private const val MUTED = 0xFFB4B5B6.toInt()
         private val SAMPLES = SyntheticSampleSet.all
     }
 }

@@ -22,6 +22,11 @@ object PrivacyGate {
                 Triple(RedactionType.ACCOUNT_NO, Regex("(?i)(?:account|acct|a/c)(?:\\s*(?:number|no))?\\D{0,20}([0-9]{9,18})"), ViolationCode.LEAK_ACCOUNT_NO)
             )
             specs.forEach { (type, regex, _) -> regex.findAll(value).forEach { match ->
+                // EntityProtector emits Indian mobile numbers as +91 followed
+                // by ten digits. That 12-digit string is not an Aadhaar value.
+                if (field.startsWith("phone:") && type == RedactionType.AADHAAR &&
+                    Regex("^\\+91[6-9][0-9]{9}$").matches(value)
+                ) return@forEach
                 val g = if (match.groups.size > 1) match.groups[1] else null
                 val text = g?.value ?: match.value
                 val range = g?.range ?: match.range
@@ -47,13 +52,26 @@ object PrivacyGate {
         findings["bodyText"]?.sortedByDescending { it.first.first }?.forEach { (range, type) ->
             body = body.replaceRange(range, "[${type.name}]"); violations += codeFor.getValue(type); repaired += "bodyText"
         }
-        if (findings.keys.any { it != "bodyText" }) return block(ViolationCode.REPAIR_UNSAFE)
-        if (count > 0 && body == candidate.bodyText) return block(ViolationCode.REPAIR_UNSAFE)
+        // Sender and received-time hints are optional OCR metadata. A phone number
+        // in a chat header can resemble an Aadhaar number, so discard a flagged
+        // hint rather than rejecting an otherwise safe message or sending it.
+        val unsafeSenderHint = findings.containsKey("senderHint")
+        val unsafeReceivedAtHint = findings.keys.any { it.startsWith("receivedAtHint.") }
+        findings.filterKeys { it != "bodyText" && !it.startsWith("receivedAtHint.") && it != "senderHint" }
+            .takeIf { it.isNotEmpty() }?.let { return block(ViolationCode.REPAIR_UNSAFE) }
+        if (unsafeSenderHint) repaired += "senderHint"
+        if (unsafeReceivedAtHint) repaired += "receivedAtHint"
+        if (!findings["bodyText"].isNullOrEmpty() && body == candidate.bodyText) return block(ViolationCode.REPAIR_UNSAFE)
         val computed = RedactionType.entries.mapNotNull { type ->
             val n = Regex("\\[${type.name}]").findAll(body).count()
             if (n > 0) Redaction(type, n) else null
         }
-        val updated = candidate.copy(bodyText = body, redactions = computed)
+        val updated = candidate.copy(
+            bodyText = body,
+            senderHint = if (unsafeSenderHint) null else candidate.senderHint,
+            receivedAtHint = if (unsafeReceivedAtHint) null else candidate.receivedAtHint,
+            redactions = computed
+        )
         val decision = if (count == 0 && candidate.redactions == computed) GateDecision.PASS else GateDecision.REPAIR
         val report = GateReport(decision, violations, violations.associateWith { 1 }, repaired)
         SafeLog.gate(report)
