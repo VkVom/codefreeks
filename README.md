@@ -16,7 +16,9 @@ Scamly scans messages on Android, sends a redacted message contract to the Scaml
 3. Scamly sends only the redacted v1 contract over HTTPS to `POST /api/v1/scans`.
 4. The server validates and redacts the message again, runs its risk rules, stores the redacted contract and result for 24 hours, and returns the analysis.
 5. Android displays the result. The web dashboard polls the authenticated scan feed and displays the same result. The web UI has no message-entry or analyze control.
+6. If the person asks for an AI explanation, the server sends the already-redacted message and rule signals to Groq. The rule-based risk result remains unchanged; the AI reply is not added to the saved scan record.
 
 Screenshots and raw OCR are not sent to the server. The submitted redacted text can still contain personal details unrelated to credential redaction; configure and use a server you trust.
+The AI explanation is optional and sends the redacted message to Groq only after the person requests it. Groq is a separate service; review its current retention controls before enabling it for real messages.
 
 See [`android/README.md`](android/README.md) and [`web/README.md`](web/README.md) for setup.

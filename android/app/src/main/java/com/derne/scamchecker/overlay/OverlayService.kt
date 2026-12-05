@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.animation.ValueAnimator
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -24,6 +25,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -35,6 +37,7 @@ import com.derne.scamchecker.capture.CaptureOutcome
 import com.derne.scamchecker.capture.CaptureService
 import com.derne.scamchecker.capture.ConsentActivity
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 class OverlayService : Service() {
     private lateinit var windowManager: WindowManager
@@ -52,6 +55,7 @@ class OverlayService : Service() {
     private var downX = 0
     private var downY = 0
     private var dragging = false
+    private var snapAnimator: ValueAnimator? = null
     private val touchSlop by lazy { ViewConfiguration.get(this).scaledTouchSlop }
     private val collapseMenu = Runnable { setExpanded(false) }
 
@@ -308,13 +312,26 @@ class OverlayService : Service() {
         val window = params ?: return
         val anchor = OverlayPositionPolicy.anchorFor(window.x, window.y, screenWidth(), screenHeight(), window.width, window.height)
         handler.removeCallbacks(collapseMenu)
+        button.animate().cancel()
         configureControls(expanded)
         window.width = dp(if (expanded) FloatingControlPolicy.expandedWidthDp() else FloatingControlPolicy.COLLAPSED_TOUCH_SIZE_DP)
         window.height = dp(if (expanded) FloatingControlPolicy.EXPANDED_SCAN_SIZE_DP else FloatingControlPolicy.COLLAPSED_TOUCH_SIZE_DP)
         val position = OverlayPositionPolicy.positionFor(anchor, screenWidth(), screenHeight(), window.width, window.height)
         window.x = position.x
         window.y = position.y
-        if (buttonAttached) updateView()
+        if (buttonAttached) {
+            updateView()
+            button.alpha = 0.82f
+            button.scaleX = 0.94f
+            button.scaleY = 0.94f
+            button.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(CONTROL_TRANSITION_MS)
+                .setInterpolator(DecelerateInterpolator(1.7f))
+                .start()
+        }
         if (expanded) handler.postDelayed(collapseMenu, FloatingControlPolicy.AUTO_COLLAPSE_DELAY_MS)
     }
 
@@ -329,6 +346,9 @@ class OverlayService : Service() {
         val window = params ?: return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                snapAnimator?.cancel()
+                view.animate().cancel()
+                view.animate().scaleX(0.94f).scaleY(0.94f).setDuration(PRESS_ANIMATION_MS).start()
                 handler.removeCallbacks(collapseMenu)
                 downRawX = event.rawX
                 downRawY = event.rawY
@@ -340,7 +360,11 @@ class OverlayService : Service() {
             MotionEvent.ACTION_MOVE -> {
                 val dx = (event.rawX - downRawX).toInt()
                 val dy = (event.rawY - downRawY).toInt()
-                if (!dragging && (abs(dx) > touchSlop || abs(dy) > touchSlop)) dragging = true
+                if (!dragging && (abs(dx) > touchSlop || abs(dy) > touchSlop)) {
+                    dragging = true
+                    view.animate().cancel()
+                    view.animate().scaleX(1f).scaleY(1f).setDuration(PRESS_ANIMATION_MS).start()
+                }
                 if (dragging) {
                     window.x = (downX + dx).coerceIn(0, (screenWidth() - window.width).coerceAtLeast(0))
                     window.y = (downY + dy).coerceIn(0, (screenHeight() - window.height).coerceAtLeast(0))
@@ -349,6 +373,8 @@ class OverlayService : Service() {
                 return true
             }
             MotionEvent.ACTION_UP -> {
+                view.animate().cancel()
+                view.animate().scaleX(1f).scaleY(1f).setDuration(PRESS_ANIMATION_MS).start()
                 if (dragging) {
                     snapAndSavePosition()
                     if (isExpanded) handler.postDelayed(collapseMenu, FloatingControlPolicy.AUTO_COLLAPSE_DELAY_MS)
@@ -358,6 +384,8 @@ class OverlayService : Service() {
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
+                view.animate().cancel()
+                view.animate().scaleX(1f).scaleY(1f).setDuration(PRESS_ANIMATION_MS).start()
                 if (dragging) snapAndSavePosition()
                 if (isExpanded) handler.postDelayed(collapseMenu, FloatingControlPolicy.AUTO_COLLAPSE_DELAY_MS)
                 return true
@@ -370,10 +398,22 @@ class OverlayService : Service() {
         val window = params ?: return
         val anchor = OverlayPositionPolicy.anchorFor(window.x, window.y, screenWidth(), screenHeight(), window.width, window.height)
         val snapped = OverlayPositionPolicy.positionFor(anchor, screenWidth(), screenHeight(), window.width, window.height)
-        window.x = snapped.x
-        window.y = snapped.y
         saveAnchor(anchor)
-        updateView()
+        snapAnimator?.cancel()
+        val startX = window.x
+        val startY = window.y
+        if (startX == snapped.x && startY == snapped.y) return
+        snapAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = SNAP_ANIMATION_MS
+            interpolator = DecelerateInterpolator(1.8f)
+            addUpdateListener { animator ->
+                val fraction = animator.animatedValue as Float
+                window.x = (startX + (snapped.x - startX) * fraction).roundToInt()
+                window.y = (startY + (snapped.y - startY) * fraction).roundToInt()
+                updateView()
+            }
+            start()
+        }
     }
 
     private fun restorePosition() {
@@ -442,6 +482,8 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        snapAnimator?.cancel()
+        if (::button.isInitialized) button.animate().cancel()
         displayManager.unregisterDisplayListener(displayListener)
         stopCaptureSession()
         if (buttonAttached) runCatching { windowManager.removeView(button) }
@@ -527,5 +569,8 @@ class OverlayService : Service() {
         private const val KEY_EDGE = "edge"
         private const val KEY_VERTICAL_FRACTION = "vertical_fraction"
         private const val DEFAULT_VERTICAL_FRACTION = 0.5f
+        private const val PRESS_ANIMATION_MS = 100L
+        private const val CONTROL_TRANSITION_MS = 180L
+        private const val SNAP_ANIMATION_MS = 240L
     }
 }

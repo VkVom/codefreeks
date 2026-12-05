@@ -110,7 +110,7 @@ class MainActivity : Activity() {
 
         val serverCard = sectionCard(content, "01  Connect to the server", "Use the server address and mobile key from your setup.")
         serverUrlInput = textInput(
-            "Server URL (for example, https://scamly.example.com)",
+            "Server URL",
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
             ScanServerSettings.baseUrl(this)
         )

@@ -14,9 +14,9 @@ export default function globalSetup(): void {
     const file = `${base}${suffix}`;
     if (existsSync(file)) rmSync(file);
   }
-  execSync("npx prisma db push --schema prisma/schema.test.prisma", {
-    env: { ...process.env, DATABASE_URL: "file:./test.db" },
+  execSync("npx prisma db push --schema prisma/schema.test.prisma --url file:./test.db", {
     stdio: "inherit",
     cwd: process.cwd(),
+    env: { ...process.env, RUST_LOG: "debug" },
   });
 }

@@ -85,6 +85,26 @@ describe("message families", () => {
     expect(secret).toHaveLength(1);
     expect(secret[0]?.weight).toBe(FAMILY_WEIGHTS.asksForSecrets);
   });
+
+  it.each([
+    ["asksForSecrets", "Send your verification code to our support agent"],
+    ["remoteAccess", "Download the APK from this WhatsApp link and install it"],
+    ["paymentPressure", "Scan this QR code to receive your refund"],
+    ["paymentPressure", "Your parcel is held in customs pay a release fee"],
+    ["threat", "Your electricity will be disconnected today"],
+    ["jobScam", "Recharge your wallet to unlock task earnings"],
+  ] as const)("detects additional %s signals", (family, text) => {
+    const result = analyzeMessage({ bodyText: text, mentionedTimes: [] });
+    expect(result.triggers.map((trigger) => trigger.family)).toContain(family);
+  });
+
+  it.each([
+    ["remoteAccess", "Do not install APKs from WhatsApp links"],
+    ["paymentPressure", "Never scan a QR code to receive money"],
+  ] as const)("does not flag safety wording for %s", (family, text) => {
+    const result = analyzeMessage({ bodyText: text, mentionedTimes: [] });
+    expect(result.triggers.map((trigger) => trigger.family)).not.toContain(family);
+  });
 });
 
 describe("genuine safety wording is not flagged", () => {

@@ -39,7 +39,7 @@ export const FAMILY_WEIGHTS: Record<RuleFamilyId, number> = {
 };
 
 const SECRET_NOUNS =
-  "otp|one[\\s-]?time\\s+password|passcode|atm\\s+pin|upi\\s+pin|pin|cvv2?|password|card\\s+number|account\\s+number|expiry\\s+date";
+  "otp|one[\\s-]?time\\s+password|passcode|verification\\s+code|security\\s+code|login\\s+code|registration\\s+code|authentication\\s+code|transaction\\s+code|atm\\s+pin|upi\\s+pin|mpin|pin|cvv2?|password|net\\s+banking\\s+(?:id|password)|card\\s+number|account\\s+number|expiry\\s+date";
 
 const RULE_PATTERNS: Record<RuleFamilyId, PatternSpec[]> = {
   asksForSecrets: [
@@ -93,6 +93,21 @@ const RULE_PATTERNS: Record<RuleFamilyId, PatternSpec[]> = {
     {
       re: /\b(?:install|download|kholiye|kholo)\b[^.!?\n]{0,50}\b(?:app|application)\b[^.!?\n]{0,60}\b(?:remote|support|control|screen|share)\b/gi,
     },
+    // RBI/CERT-In advisories describe KYC and e-Challan lures that push APKs from message links.
+    {
+      re: /\b(?:install|download|open)\b[^.!?\n]{0,70}\b(?:apk|application\s+file)\b[^.!?\n]{0,80}\b(?:link|whatsapp|sms|telegram|website|browser|outside\s+(?:the\s+)?(?:google\s+)?play\s+store)\b/gi,
+      negate: { where: "before", re: NEGATE_BEFORE },
+      negateInside: NEGATE_INSIDE,
+    },
+    {
+      re: /\b(?:link|whatsapp|sms|telegram|website)\b[^.!?\n]{0,60}\b(?:apk|application\s+file)\b[^.!?\n]{0,70}\b(?:install|download|open)\b/gi,
+      negate: { where: "before", re: NEGATE_BEFORE },
+      negateInside: NEGATE_INSIDE,
+    },
+    {
+      re: /(?:एपीके|APK)[^।.!?\n]{0,60}(?:लिंक|व्हाट्सऐप|एसएमएस)[^।.!?\n]{0,60}(?:डाउनलोड|इंस्टॉल|खोलें)|(?:डाउनलोड|इंस्टॉल)[^।.!?\n]{0,50}(?:एपीके|APK)[^।.!?\n]{0,60}(?:लिंक|व्हाट्सऐप|एसएमएस)/gi,
+      negate: { where: "before", re: NEGATE_BEFORE },
+    },
   ],
   threat: [
     {
@@ -103,6 +118,9 @@ const RULE_PATTERNS: Record<RuleFamilyId, PatternSpec[]> = {
     },
     {
       re: /\b(?:number\s+will\s+be\s+(?:blocked|deactivated)|account\s+will\s+be\s+(?:blocked|closed))\b/gi,
+    },
+    {
+      re: /\b(?:electricity|power|gas|water|broadband)\s+(?:connection\s+)?(?:will\s+be\s+|is\s+being\s+)?(?:disconnected|cut\s+off|suspended|stopped)\b|\b(?:disconnect|cut\s+off|suspend)\b[^.!?\n]{0,45}\b(?:electricity|power|gas|water|broadband)\b/gi,
     },
     {
       re: /(?:खाता|अकाउंट)\s+(?:बंद|ब्लॉक|निलंबित)|(?:कानूनी|लीगल)\s+कार्रवाई|गिरफ्तार|(?:एफ़आईआर|एफआईआर)\s+(?:दर्ज|लग)/gi,
@@ -142,6 +160,35 @@ const RULE_PATTERNS: Record<RuleFamilyId, PatternSpec[]> = {
     },
     { re: /\b(?:accept|approve)\b[^.!?\n]{0,30}\b(?:upi|collect|payment)\s+(?:request|req)\b/gi },
     { re: /\b(?:upi|collect)\s+(?:payment\s+)?request\b[^.!?\n]{0,40}\b(?:accept|approve|pay|karo)\b/gi },
+    {
+      re: /\bscan\b[^.!?\n]{0,35}\bqr(?:\s+code)?\b[^.!?\n]{0,60}\b(?:to\s+)?(?:receive|get|claim|collect)\b[^.!?\n]{0,35}\b(?:money|payment|refund|cashback)\b/gi,
+      negate: { where: "before", re: NEGATE_BEFORE },
+      negateInside: NEGATE_INSIDE,
+    },
+    {
+      re: /\b(?:receive|get|claim|collect)\b[^.!?\n]{0,35}\b(?:money|payment|refund|cashback)\b[^.!?\n]{0,60}\bscan\b[^.!?\n]{0,30}\bqr(?:\s+code)?\b/gi,
+      negate: { where: "before", re: NEGATE_BEFORE },
+      negateInside: NEGATE_INSIDE,
+    },
+    {
+      re: /\b(?:transfer|send|deposit|pay)\b[^.!?\n]{0,45}\b(?:to\s+(?:a\s+)?)?(?:safe|secure|verification|holding)\s+(?:bank\s+)?account\b/gi,
+      negate: { where: "before", re: NEGATE_BEFORE },
+      negateInside: NEGATE_INSIDE,
+    },
+    {
+      re: /\b(?:parcel|package|courier|delivery|shipment)\b[^.!?\n]{0,70}\b(?:held|detained|stuck|customs|redelivery|address\s+correction)\b[^.!?\n]{0,70}\b(?:fee|charge|pay|payment|release|click|link)\b/gi,
+      negate: { where: "before", re: NEGATE_BEFORE },
+      negateInside: NEGATE_INSIDE,
+    },
+    {
+      re: /\b(?:pay|transfer|deposit)\b[^.!?\n]{0,55}\b(?:parcel|package|courier|delivery|customs|redelivery)\b[^.!?\n]{0,45}\b(?:fee|charge|release|address)\b/gi,
+      negate: { where: "before", re: NEGATE_BEFORE },
+      negateInside: NEGATE_INSIDE,
+    },
+    {
+      re: /(?:QR|क्यूआर)(?:\s+कोड)?[^।.!?\n]{0,35}(?:स्कैन|स्कैन करें)[^।.!?\n]{0,55}(?:पैसे|रिफ़ंड|भुगतान|राशि)[^।.!?\n]{0,20}(?:पाने|प्राप्त|लेने)|(?:पैसे|रिफ़ंड|भुगतान|राशि)[^।.!?\n]{0,40}(?:पाने|प्राप्त|लेने)[^।.!?\n]{0,45}(?:QR|क्यूआर)[^।.!?\n]{0,20}(?:स्कैन|स्कैन करें)/gi,
+      negate: { where: "before", re: NEGATE_BEFORE },
+    },
     { re: /(?:छोटी|मामूली|नाममात्र)\s+(?:राशि|फ़ीस|शुल्क)|(?:शुल्क|फ़ीस)\s+(?:भरें|जमा)|(?:यूपीआई|UPI)\s+(?:कलेक्ट|रिक्वेस्ट)\s+(?:स्वीकार|स्वीकारें|करें)/gi },
   ],
   authority: [
@@ -161,6 +208,16 @@ const RULE_PATTERNS: Record<RuleFamilyId, PatternSpec[]> = {
   jobScam: [
     {
       re: /\b(?:part[-\s]?time\s+job|full[-\s]?time\s+job|work\s+from\s+home(?:\s+job)?|daily\s+(?:earnings?|income)|easy\s+(?:money|income)|earn\s+(?:₹|rs\.?|inr)\s?\d|monthly\s+income|guaranteed\s+(?:income|returns?)|data\s+entry\s+job|like\s+and\s+(?:earn|subscribe)|join\s+(?:our\s+)?(?:telegram|whatsapp|wp)\s+(?:group|channel)|investment\s+(?:plan|scheme|opportunity))\b/gi,
+    },
+    {
+      re: /\b(?:recharge|top\s+up|deposit)\b[^.!?\n]{0,55}\b(?:wallet|task\s+account|work\s+account)\b[^.!?\n]{0,60}\b(?:unlock|withdraw|release|commission|earnings?|tasks?)\b/gi,
+      negate: { where: "before", re: NEGATE_BEFORE },
+      negateInside: NEGATE_INSIDE,
+    },
+    {
+      re: /\b(?:pay|deposit|recharge|top\s+up)\b[^.!?\n]{0,55}\b(?:to\s+)?(?:unlock|withdraw|release)\b[^.!?\n]{0,50}\b(?:task\s+)?(?:earnings?|commission|wallet|profit)\b/gi,
+      negate: { where: "before", re: NEGATE_BEFORE },
+      negateInside: NEGATE_INSIDE,
     },
     { re: /(?:घर\s+बैठे\s+कमाई|आसान\s+काम|मासिक\s+आय|टेलीग्राम\s+ग्रुप\s+जॉइन)|ghar\s+baithe\s+kamai/gi },
   ],

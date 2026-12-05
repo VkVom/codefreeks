@@ -17,6 +17,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.derne.scamchecker.BuildConfig
+import com.derne.scamchecker.pipeline.ScanApiClient
 import java.util.Locale
 
 /** Debug-only screen for inspecting the in-memory redacted scan result. */
@@ -139,6 +140,13 @@ class CaptureDebugActivity : Activity() {
         }
         content.addView(summary, margin(bottom = 12))
 
+        val scanId = runCatching {
+            org.json.JSONObject(raw).optString("id")
+        }.getOrDefault("")
+        if (scanId.isNotBlank() && ScanApiClient.isConfigured(this)) {
+            content.addView(aiExplanationCard(scanId), margin(bottom = 12))
+        }
+
         val details = TextView(this).apply {
             text = serverAnalysisContent()
             textSize = 15f
@@ -167,6 +175,70 @@ class CaptureDebugActivity : Activity() {
             isFillViewport = true
             addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
+    }
+
+    private fun aiExplanationCard(scanId: String): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(17), dp(18), dp(17))
+            background = surfaceBackground()
+        }
+        card.addView(label("Want a simpler explanation?", 17f, INK, Typeface.DEFAULT_BOLD), margin(bottom = 5))
+        card.addView(
+            label("Optional AI advice sends the redacted message and warning signals to Groq. Groq's data policy applies; Scamly's risk result stays rule-based.", 13f, MUTED),
+            margin(bottom = 12),
+        )
+
+        val responseText = TextView(this).apply {
+            textSize = 15f
+            setTextColor(INK)
+            setLineSpacing(dp(4).toFloat(), 1f)
+            visibility = View.GONE
+        }
+        val explainButton = Button(this).apply {
+            text = "Explain this message"
+            textSize = 15f
+            isAllCaps = false
+            setTextColor(CANVAS)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(BUTTON)
+            minHeight = dp(50)
+            setOnClickListener {
+                isEnabled = false
+                text = "Preparing explanation…"
+                responseText.visibility = View.GONE
+                ScanApiClient.requestExplanation(this@CaptureDebugActivity, scanId) { result ->
+                    result.fold(
+                        onSuccess = { explanation ->
+                            responseText.text = buildString {
+                                append("In short\n").append(explanation.summary)
+                                if (explanation.actions.isNotEmpty()) {
+                                    append("\n\nWhat you can do\n")
+                                    explanation.actions.forEach { append("• ").append(it).append('\n') }
+                                }
+                            }.trimEnd()
+                            responseText.setTextColor(INK)
+                            isEnabled = true
+                            text = "Refresh explanation"
+                        },
+                        onFailure = { error ->
+                            responseText.text = error.message
+                                ?: "AI explanation is unavailable. Your Scamly result still works."
+                            responseText.setTextColor(MUTED)
+                            isEnabled = true
+                            text = "Try again"
+                        },
+                    )
+                    responseText.visibility = View.VISIBLE
+                }
+            }
+        }
+        card.addView(explainButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        card.addView(responseText, margin(top = 12))
+        card.addView(
+            label("The AI reply is not saved with your scan and can be wrong.", 11f, MUTED),
+            margin(top = 10),
+        )
+        return card
     }
 
     private fun messageCard(message: String) = TextView(this).apply {
@@ -221,7 +293,7 @@ class CaptureDebugActivity : Activity() {
 
     private fun friendlyReason(family: String): String = when (family) {
         "asksForSecrets" -> "It asks for a code, PIN or password."
-        "remoteAccess" -> "It asks you to install an app or share your screen."
+        "remoteAccess" -> "It asks you to install an app, open an APK or share your screen."
         "threat" -> "It threatens to block or suspend something."
         "urgency" -> "It pressures you to act quickly."
         "prize" -> "It offers a prize, refund or reward."

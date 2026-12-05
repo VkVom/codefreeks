@@ -118,7 +118,7 @@ export function DashboardClient({ id }: { id: string }) {
       </div>
 
       <div className="mt-6">
-        <ResultView result={data.result} message={data.message} />
+        <ResultView result={data.result} message={data.message} scanId={data.id} allowAi />
       </div>
 
       <div className="mt-6 flex flex-wrap gap-4 text-sm">
