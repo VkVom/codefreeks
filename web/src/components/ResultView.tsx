@@ -47,12 +47,14 @@ export function ResultView({
   message,
   scanId,
   allowAi,
+  explanationApiKey,
   children,
 }: {
   result: AnalysisResult;
   message?: RedactedMessage;
   scanId?: string;
   allowAi?: boolean;
+  explanationApiKey?: string;
   children?: React.ReactNode;
 }) {
   const t = useTranslations("result");
@@ -61,6 +63,7 @@ export function ResultView({
   const [showTechnical, setShowTechnical] = useState(false);
   const [aiStatus, setAiStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [aiExplanation, setAiExplanation] = useState<{ summary: string; actions: string[] } | null>(null);
+  const [aiErrorMessage, setAiErrorMessage] = useState("");
   const band = result.band;
   const simpleSignals = [
     ...result.rules.slice(0, 3).map((rule) => t(`ruleName.${rule.family}`)),
@@ -70,13 +73,18 @@ export function ResultView({
   async function requestAiExplanation() {
     if (!scanId || !allowAi || aiStatus === "loading") return;
     setAiStatus("loading");
+    setAiErrorMessage("");
     try {
-      const explanationApiKey = window.sessionStorage.getItem("scamly.dashboardKey")?.trim();
-      if (!explanationApiKey) throw new Error();
+      const key = explanationApiKey?.trim();
+      if (!key) {
+        setAiErrorMessage("Reconnect the dashboard and try again.");
+        setAiStatus("error");
+        return;
+      }
       const response = await fetch(`/api/v1/scans/${encodeURIComponent(scanId)}/explanation`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${explanationApiKey}`,
+          Authorization: `Bearer ${key}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ language: locale }),
@@ -84,13 +92,16 @@ export function ResultView({
       const body = await response.json() as {
         summary?: string;
         actions?: string[];
+        error?: { message?: string };
       };
       if (!response.ok || typeof body.summary !== "string" || !Array.isArray(body.actions)) {
+        if (body.error?.message) setAiErrorMessage(body.error.message);
         throw new Error();
       }
       setAiExplanation({ summary: body.summary, actions: body.actions });
       setAiStatus("ready");
     } catch {
+      setAiErrorMessage((current) => current || t("aiError"));
       setAiStatus("error");
     }
   }
@@ -141,7 +152,7 @@ export function ResultView({
               </button>
             )}
           </div>
-          {aiStatus === "error" && <p className="analysis-ai-error" role="status">{t("aiError")}</p>}
+          {aiStatus === "error" && <p className="analysis-ai-error" role="status">{aiErrorMessage || t("aiError")}</p>}
           {aiExplanation && (
             <div className="analysis-ai-answer" aria-live="polite">
               <h4>{t("aiSummary")}</h4>

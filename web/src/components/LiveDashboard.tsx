@@ -197,7 +197,13 @@ export function LiveDashboard() {
               </button>
               {expandedScanId === scan.id && (
                 <div className="scan-detail-panel">
-                  <ResultView result={scan.result} message={scan.message} scanId={scan.id} allowAi />
+                  <ResultView
+                    result={scan.result}
+                    message={scan.message}
+                    scanId={scan.id}
+                    allowAi
+                    explanationApiKey={activeKey}
+                  />
                   <button
                     className="scan-delete-button"
                     type="button"

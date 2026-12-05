@@ -48,7 +48,7 @@ export async function POST(request: NextRequest, { params }: Params): Promise<Re
   if (!record) return jsonError("not_found", "Scan not found or expired.", 404);
 
   const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) return jsonError("ai_unavailable", "AI explanations are not configured on this server yet.", 503);
+  if (!apiKey) return jsonError("ai_not_configured", "AI explanations are not configured on the server. Ask the Scamly administrator to check the Groq API key.", 503);
 
   const input = {
     language: LANGUAGE_NAMES[parsed.data.language],
@@ -89,7 +89,17 @@ export async function POST(request: NextRequest, { params }: Params): Promise<Re
     });
 
     if (!providerResponse.ok) {
-      return jsonError("ai_unavailable", "The AI service is busy. Your Scamly risk result is still available.", 502);
+      console.error(`[scamly-ai] Groq returned HTTP ${providerResponse.status}`);
+      if (providerResponse.status === 401 || providerResponse.status === 403) {
+        return jsonError("ai_configuration", "Groq rejected the server API key. The Scamly risk result is still available.", 502);
+      }
+      if (providerResponse.status === 404 || providerResponse.status === 400) {
+        return jsonError("ai_configuration", "Groq rejected the configured model or request. Check the GROQ_MODEL setting.", 502);
+      }
+      if (providerResponse.status === 429) {
+        return jsonError("ai_rate_limited", "Groq is rate-limiting requests. Please wait before trying again.", 503);
+      }
+      return jsonError("ai_provider_unavailable", "Groq is temporarily unavailable. Your Scamly risk result is still available.", 502);
     }
 
     const providerBody: unknown = await providerResponse.json();
