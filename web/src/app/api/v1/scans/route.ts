@@ -30,11 +30,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   })) });
 }
 
-/**
- * Stores a scan. The server re-redacts and re-analyses — a client-sent
- * "result" field would never be trusted. Record holds redacted data only
- * and expires after 24h.
- */
+/** Analyze a scan in memory; never trust a client-supplied result. */
 export async function POST(request: NextRequest): Promise<Response> {
   const auth = requireApiKey(request, "SCAMLY_MOBILE_API_KEY");
   if (!auth.ok) return auth.response;

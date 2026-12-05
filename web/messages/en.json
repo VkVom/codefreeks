@@ -28,12 +28,12 @@
     "keyPlaceholder": "Enter the key configured on your server",
     "connect": "Connect",
     "connecting": "Connecting…",
-    "sessionNote": "This key stays in this browser tab until you disconnect or close the tab. It can view redacted scan records for up to 24 hours.",
+    "sessionNote": "This key stays in this browser tab. Scans remain in server memory for up to 15 minutes; a restart clears them sooner.",
     "enterKey": "Enter the dashboard key from the server setup.",
     "invalidKey": "That dashboard key was not accepted.",
     "feedUnavailable": "The scan feed is unavailable. Try again shortly.",
     "connectionError": "Could not reach Scamly. Check the connection and try again.",
-    "scanCount": "{count, plural, =0 {No scans} one {# scan} other {# scans}} in the last 24 hours",
+    "scanCount": "{count, plural, =0 {No recent scans} one {# recent scan} other {# recent scans}} in this server session",
     "updated": "Updated {time}",
     "waiting": "Waiting for a scan",
     "noScansTitle": "No scans yet",
@@ -43,7 +43,12 @@
     "riskModerate": "Moderate risk",
     "riskHigh": "High risk",
     "messageUnavailable": "Message text unavailable",
-    "footerPrivacy": "Only redacted message text and analysis are stored. Screenshots and raw OCR stay on the phone. Records expire after 24 hours."
+    "footerPrivacy": "Screenshots and raw OCR stay on your phone. Redacted text remains briefly in server memory, is sent to Groq only when requested, and is not saved in the database.",
+    "viewDetails": "View details",
+    "hideDetails": "Hide details",
+    "deleteScan": "Remove scan",
+    "confirmDeleteScan": "Remove this scan from the live dashboard?",
+    "deleteFailed": "Could not remove this scan. Try again."
   },
   "home": {
     "heroTitle": "Is this message a scam?",
@@ -73,9 +78,7 @@
     "safetyTip1": "Banks never ask for OTP, PIN, CVV or passwords — by call, SMS or chat.",
     "safetyTip2": "Do not install screen-sharing apps at someone's request.",
     "safetyTip3": "Type official website addresses yourself; never trust links in messages.",
-    "safetyTip4": "Already lost money? Call 1930 immediately and report on cybercrime.gov.in.",
-    "saveShare": "Save & get share link",
-    "saveShareHint": "The record holds redacted text only and expires after 24 hours."
+    "safetyTip4": "Already lost money? Call 1930 immediately and report on cybercrime.gov.in."
   },
   "result": {
     "bandLabel": "Risk level",
@@ -181,28 +184,6 @@
       "secretsFloorModerate": "Strong signal (secrets requested) raises the floor to at least moderate risk.",
       "secretsLookalikeFloorHigh": "Secrets requested plus a look-alike link raises the floor to high risk."
     }
-  },
-  "dashboard": {
-    "title": "Saved analysis",
-    "intro": "This record holds only redacted text and the analysis. It expires automatically after 24 hours.",
-    "shareLinkLabel": "Share link",
-    "copy": "Copy link",
-    "copied": "Copied",
-    "delete": "Delete now",
-    "deleted": "Deleted.",
-    "expiresAt": "Expires: {time}",
-    "newScan": "Check another message",
-    "backHome": "Home",
-    "loadError": "This scan no longer exists or has expired.",
-    "shareHelp": "Anyone with this link can view this redacted analysis — nothing else is shared."
-  },
-  "share": {
-    "title": "Shared analysis",
-    "disclaimer": "You are viewing a redacted, shared copy of a scam-message analysis.",
-    "openFull": "Open full dashboard",
-    "home": "Check your own message",
-    "notFound": "This shared analysis no longer exists or has expired.",
-    "expiresAt": "Record expires: {time}"
   },
   "official": {
     "title": "Verify & report — official channels",

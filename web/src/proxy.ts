@@ -9,7 +9,6 @@ export default function proxy(request: NextRequest): Response | Promise<Response
 }
 
 export const config = {
-  // Locale-aware pages only; API routes and /s/[id] stay outside the
-  // locale prefix (share links are language-neutral entry points).
+  // Locale-aware pages only; API routes stay outside the locale prefix.
   matcher: ["/((?!api|s|_next|_vercel|.*\\..*).*)"],
 };

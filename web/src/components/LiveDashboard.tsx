@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import type { RedactedMessage } from "@/lib/contract";
 import type { AnalysisResult } from "@/engine/types";
+import { ResultView } from "./ResultView";
 
 interface ScanRow {
   id: string;
@@ -25,6 +25,8 @@ export function LiveDashboard() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [expandedScanId, setExpandedScanId] = useState<string | null>(null);
+  const [deletingScanId, setDeletingScanId] = useState<string | null>(null);
 
   const refresh = useCallback(async (key: string) => {
     if (!key) return;
@@ -49,6 +51,7 @@ export function LiveDashboard() {
       try { window.sessionStorage.setItem(DASHBOARD_KEY_SESSION, key); } catch { /* keep this connection in page memory */ }
       const body = (await response.json()) as { scans: ScanRow[] };
       setScans(body.scans);
+      setExpandedScanId((current) => body.scans.some((scan) => scan.id === current) ? current : null);
       setError("");
       setLastUpdated(new Date());
     } catch {
@@ -94,6 +97,27 @@ export function LiveDashboard() {
     setScans([]);
     setDashboardKey("");
     setError("");
+    setExpandedScanId(null);
+  }
+
+  async function deleteScan(scanId: string) {
+    if (!window.confirm(t("confirmDeleteScan"))) return;
+    setDeletingScanId(scanId);
+    try {
+      const key = window.sessionStorage.getItem(DASHBOARD_KEY_SESSION) ?? "";
+      const response = await fetch(`/api/v1/scans/${encodeURIComponent(scanId)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${key}` },
+      });
+      if (!response.ok) throw new Error("delete failed");
+      setScans((current) => current.filter((scan) => scan.id !== scanId));
+      setExpandedScanId((current) => current === scanId ? null : current);
+      setError("");
+    } catch {
+      setError(t("deleteFailed"));
+    } finally {
+      setDeletingScanId(null);
+    }
   }
 
   return (
@@ -153,18 +177,38 @@ export function LiveDashboard() {
       {scans.length > 0 && (
         <div className="scan-list">
           {scans.map((scan) => (
-            <Link key={scan.id} className="scan-row" href={`/dashboard/${encodeURIComponent(scan.id)}`}>
-              <span className={`risk-mark risk-${scan.result.band}`} aria-hidden="true" />
-              <span className="scan-copy">
-                <span className="scan-topline">
-                <strong>{t(`risk${scan.result.band[0].toUpperCase()}${scan.result.band.slice(1)}`)}</strong>
-                  <span className="scan-score">{scan.result.score}/100</span>
+            <article className="scan-entry" key={scan.id}>
+              <button
+                className="scan-row"
+                type="button"
+                aria-expanded={expandedScanId === scan.id}
+                onClick={() => setExpandedScanId((current) => current === scan.id ? null : scan.id)}
+              >
+                <span className={`risk-mark risk-${scan.result.band}`} aria-hidden="true" />
+                <span className="scan-copy">
+                  <span className="scan-topline">
+                    <strong>{t(`risk${scan.result.band[0].toUpperCase()}${scan.result.band.slice(1)}`)}</strong>
+                    <span className="scan-score">{scan.result.score}/100</span>
+                  </span>
+                  <span className="scan-excerpt">{scan.message.bodyText.slice(0, 180) || t("messageUnavailable")}</span>
+                  <span className="scan-date">{new Date(scan.createdAt).toLocaleString(locale)}</span>
                 </span>
-                <span className="scan-excerpt">{scan.message.bodyText.slice(0, 180) || t("messageUnavailable")}</span>
-                <span className="scan-date">{new Date(scan.createdAt).toLocaleString(locale)}</span>
-              </span>
-              <span className="scan-arrow" aria-hidden="true">↗</span>
-            </Link>
+                <span className="scan-row-action">{expandedScanId === scan.id ? t("hideDetails") : t("viewDetails")}</span>
+              </button>
+              {expandedScanId === scan.id && (
+                <div className="scan-detail-panel">
+                  <ResultView result={scan.result} message={scan.message} scanId={scan.id} allowAi />
+                  <button
+                    className="scan-delete-button"
+                    type="button"
+                    disabled={deletingScanId === scan.id}
+                    onClick={() => void deleteScan(scan.id)}
+                  >
+                    {deletingScanId === scan.id ? t("connecting") : t("deleteScan")}
+                  </button>
+                </div>
+              )}
+            </article>
           ))}
         </div>
       )}

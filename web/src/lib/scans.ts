@@ -1,11 +1,12 @@
 import { randomBytes } from "node:crypto";
-import { prisma } from "./prisma";
 import type { RedactedMessage } from "./contract";
 import type { AnalysisResult } from "@/engine/types";
 
-export const SCAN_TTL_MS = 24 * 60 * 60 * 1000;
+/** Scan contents exist in server process memory for the demo only. */
+export const SCAN_TTL_MS = 15 * 60 * 1000;
+const MAX_MEMORY_SCANS = 500;
 
-/** 24 random bytes, URL-safe — unguessable, acts as the access key. */
+/** 24 random bytes, URL-safe; used only inside authenticated API requests. */
 export function newScanId(): string {
   return randomBytes(24).toString("base64url");
 }
@@ -20,85 +21,59 @@ export interface ScanRecord {
   result: AnalysisResult;
 }
 
+type ScamlyMemory = typeof globalThis & { __scamlyDemoScans?: Map<string, ScanRecord> };
+const memory = globalThis as ScamlyMemory;
+const scans = memory.__scamlyDemoScans ?? new Map<string, ScanRecord>();
+memory.__scamlyDemoScans = scans;
+
+function discardExpired(now = Date.now()): void {
+  for (const [id, record] of scans) {
+    if (record.expiresAt.getTime() <= now) scans.delete(id);
+  }
+}
+
 export async function createScanRecord(input: {
   message: RedactedMessage;
   result: AnalysisResult;
   uiLanguage: string;
 }): Promise<{ id: string; createdAt: Date; expiresAt: Date }> {
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + SCAN_TTL_MS);
-  // Opportunistic cleanup of expired rows on each write.
-  await prisma.scan.deleteMany({ where: { expiresAt: { lt: now } } });
-  const id = newScanId();
-  await prisma.scan.create({
-    data: {
-      id,
-      createdAt: now,
-      expiresAt,
-      schemaVersion: input.message.schemaVersion,
-      payload: JSON.stringify(input.message),
-      result: JSON.stringify(input.result),
-      uiLanguage: input.uiLanguage,
-    },
-  });
-  return { id, createdAt: now, expiresAt };
+  discardExpired(now.getTime());
+  const record = {
+    id: newScanId(),
+    createdAt: now,
+    expiresAt: new Date(now.getTime() + SCAN_TTL_MS),
+    schemaVersion: input.message.schemaVersion,
+    uiLanguage: input.uiLanguage,
+    message: input.message,
+    result: input.result,
+  } satisfies ScanRecord;
+  scans.set(record.id, record);
+  while (scans.size > MAX_MEMORY_SCANS) {
+    const oldestId = [...scans.values()].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())[0]?.id;
+    if (!oldestId) break;
+    scans.delete(oldestId);
+  }
+  return { id: record.id, createdAt: record.createdAt, expiresAt: record.expiresAt };
 }
 
 export async function getRecentScanRecords(limit = 30): Promise<ScanRecord[]> {
-  const now = new Date();
-  await prisma.scan.deleteMany({ where: { expiresAt: { lte: now } } });
-  const rows = await prisma.scan.findMany({
-    where: { expiresAt: { gt: now } },
-    orderBy: { createdAt: "desc" },
-    take: Math.min(50, Math.max(1, limit)),
-  });
-  return rows.flatMap((scan) => {
-    const message = safeParse<RedactedMessage>(scan.payload);
-    const result = safeParse<AnalysisResult>(scan.result);
-    return message && result
-      ? [{
-          id: scan.id,
-          createdAt: scan.createdAt,
-          expiresAt: scan.expiresAt,
-          schemaVersion: scan.schemaVersion,
-          uiLanguage: scan.uiLanguage,
-          message,
-          result,
-        }]
-      : [];
-  });
+  discardExpired();
+  return [...scans.values()]
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(0, Math.min(50, Math.max(1, limit)));
 }
 
 export async function getScanRecord(id: string): Promise<ScanRecord | null> {
-  const scan = await prisma.scan.findUnique({ where: { id } });
-  if (!scan) return null;
-  if (scan.expiresAt.getTime() <= Date.now()) {
-    await prisma.scan.deleteMany({ where: { id } });
+  const record = scans.get(id);
+  if (!record) return null;
+  if (record.expiresAt.getTime() <= Date.now()) {
+    scans.delete(id);
     return null;
   }
-  const message = safeParse<RedactedMessage>(scan.payload);
-  const result = safeParse<AnalysisResult>(scan.result);
-  if (!message || !result) return null;
-  return {
-    id: scan.id,
-    createdAt: scan.createdAt,
-    expiresAt: scan.expiresAt,
-    schemaVersion: scan.schemaVersion,
-    uiLanguage: scan.uiLanguage,
-    message,
-    result,
-  };
+  return record;
 }
 
 export async function deleteScanRecord(id: string): Promise<boolean> {
-  const res = await prisma.scan.deleteMany({ where: { id } });
-  return res.count > 0;
-}
-
-function safeParse<T>(json: string): T | null {
-  try {
-    return JSON.parse(json) as T;
-  } catch {
-    return null;
-  }
+  return scans.delete(id);
 }

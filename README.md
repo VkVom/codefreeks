@@ -14,11 +14,10 @@ Scamly scans messages on Android, sends a redacted message contract to the Scaml
 1. The person scans a visible WhatsApp or other message on the phone.
 2. Android captures a frame in memory, extracts text with on-device OCR, and redacts credentials locally.
 3. Scamly sends only the redacted v1 contract over HTTPS to `POST /api/v1/scans`.
-4. The server validates and redacts the message again, runs its risk rules, stores the redacted contract and result for 24 hours, and returns the analysis.
-5. Android displays the result. The web dashboard polls the authenticated scan feed and displays the same result. The web UI has no message-entry or analyze control.
-6. If the person asks for an AI explanation, the server sends the already-redacted message and rule signals to Groq. The rule-based risk result remains unchanged; the AI reply is not added to the saved scan record.
+4. The server validates and redacts the message again, runs its risk rules, keeps the redacted contract and result in process memory for at most 15 minutes, and returns the analysis. A server restart clears them sooner.
+5. Android displays the result. The authenticated web dashboard polls the in-memory scan feed and expands results inline. Scan IDs are used only in authenticated API requests; there are no public or detail-page scan links.
+6. If the person asks for an AI explanation, the server sends the in-memory redacted message and rule signals to Groq. The rule-based risk result remains unchanged; the AI reply is returned to the browser and is not persisted.
 
-Screenshots and raw OCR are not sent to the server. The submitted redacted text can still contain personal details unrelated to credential redaction; configure and use a server you trust.
-The AI explanation is optional and sends the redacted message to Groq only after the person requests it. Groq is a separate service; review its current retention controls before enabling it for real messages.
+Screenshots and raw OCR are not sent to the server. The server does not write scan messages or results to PostgreSQL. Redacted text exists temporarily in server memory and can still contain personal details unrelated to credential redaction. The optional AI explanation sends that redacted text to Groq only after the person requests it; Groq is a separate service.
 
 See [`android/README.md`](android/README.md) and [`web/README.md`](web/README.md) for setup.
